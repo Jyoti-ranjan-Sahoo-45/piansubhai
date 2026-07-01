@@ -1,0 +1,525 @@
+<div class="booking-container animate-fade-in max-w-6xl mx-auto py-4">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-1 pb-6 mb-6 border-b">
+    <h1 class="text-3xl font-bold tracking-tight text-foreground">Request Waste Pickup</h1>
+    <p class="text-sm text-muted-foreground">Provide waste, pickup, and vendor details.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger mb-6 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alert-icon"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <form (ngSubmit)="onSubmit(false)" #bookingForm="ngForm" class="space-y-6">
+    <!-- Card 1: Waste Information -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 mb-5">1. WASTE INFORMATION <span class="text-destructive">*</span></h2>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Waste Category -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="category">Waste Category <span class="text-destructive">*</span></label>
+          <select 
+            id="category" 
+            name="category" 
+            [(ngModel)]="categoryId" 
+            required 
+            class="form-control"
+          >
+            <option [value]="null" disabled selected>Select Category</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.id">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+
+        <!-- Sub Category -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="subCategory">Sub Category</label>
+          <input 
+            type="text" 
+            id="subCategory" 
+            name="subCategory" 
+            [(ngModel)]="subCategory" 
+            class="form-control" 
+            placeholder="e.g. Sharps"
+          />
+        </div>
+
+        <!-- Quantity -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="quantity">Quantity <span class="text-destructive">*</span></label>
+          <input 
+            type="number" 
+            id="quantity" 
+            name="quantity" 
+            [(ngModel)]="quantity" 
+            required 
+            min="0.1"
+            class="form-control" 
+            placeholder="50"
+          />
+        </div>
+
+        <!-- Unit -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="unit">Unit <span class="text-destructive">*</span></label>
+          <select 
+            id="unit" 
+            name="unit" 
+            [(ngModel)]="unit" 
+            required 
+            class="form-control"
+          >
+            <option value="KG">Kg</option>
+            <option value="TON">Tons</option>
+            <option value="PIECE">Pieces</option>
+            <option value="LITERS">Liters</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Custom Category (conditional if 'Others' selected) -->
+      @if (isOthersSelected()) {
+        <div class="form-group mt-4 max-w-md">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="customCategory">Specify Waste Category <span class="text-destructive">*</span></label>
+          <input 
+            type="text" 
+            id="customCategory" 
+            name="customCategory" 
+            [(ngModel)]="customCategory" 
+            required 
+            class="form-control" 
+            placeholder="e.g. Chemical reagents, organic compost"
+          />
+        </div>
+      }
+    </div>
+
+    <!-- Card 2: Pickup Information -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 mb-5">2. PICKUP INFORMATION <span class="text-destructive">*</span></h2>
+      <div class="space-y-4">
+        <!-- Pickup Address -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="pickupAddress">Pickup Address <span class="text-destructive">*</span></label>
+          <textarea 
+            id="pickupAddress" 
+            name="pickupAddress" 
+            [(ngModel)]="pickupAddress" 
+            required 
+            rows="2"
+            class="form-control w-full resize-none"
+            placeholder="Apollo Hospital Pvt Ltd, Sector 4"
+          ></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- State Select -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="state">State <span class="text-destructive">*</span></label>
+            <select 
+              id="state" 
+              name="state" 
+              [(ngModel)]="selectedStateId" 
+              (change)="onStateChange()"
+              required
+              class="form-control"
+            >
+              <option [value]="null" disabled selected>Select State</option>
+              @for (s of states(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- District Select -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="district">District <span class="text-destructive">*</span></label>
+            <select 
+              id="district" 
+              name="district" 
+              [(ngModel)]="selectedDistrictId" 
+              (change)="onDistrictChange()"
+              [disabled]="!selectedStateId"
+              required
+              class="form-control disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option [value]="null" disabled selected>Select District</option>
+              @for (d of districts(); track d.id) {
+                <option [value]="d.id">{{ d.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- City Select -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="city">City <span class="text-destructive">*</span></label>
+            <select 
+              id="city" 
+              name="city" 
+              [(ngModel)]="selectedCityId" 
+              [disabled]="!selectedDistrictId"
+              required
+              class="form-control disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option [value]="null" disabled selected>Select City</option>
+              @for (c of cities(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Pincode -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="pincode">Pincode <span class="text-destructive">*</span></label>
+            <input 
+              type="text" 
+              id="pincode" 
+              name="pincode" 
+              [(ngModel)]="pincode" 
+              required
+              class="form-control" 
+              placeholder="400001"
+            />
+          </div>
+
+          <!-- Pickup Date -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="pickupDate">Pickup Date <span class="text-destructive">*</span></label>
+            <input 
+              type="date" 
+              id="pickupDate" 
+              name="pickupDate" 
+              [(ngModel)]="pickupDate" 
+              required 
+              class="form-control"
+            />
+          </div>
+
+          <!-- Pickup Time -->
+          <div class="form-group">
+            <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="pickupTime">Pickup Time <span class="text-destructive">*</span></label>
+            <input 
+              type="time" 
+              id="pickupTime" 
+              name="pickupTime" 
+              [(ngModel)]="pickupTime" 
+              required 
+              class="form-control"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Vendor Discovery -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 border-b pb-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80">3. VENDOR DISCOVERY <span class="text-destructive">*</span></h2>
+        
+        <!-- Toggle view mode layout -->
+        <div class="inline-flex rounded-lg border border-border bg-muted/40 p-0.5 shadow-sm">
+          <button 
+            type="button" 
+            (click)="setVendorViewMode('tile')"
+            [ngClass]="vendorViewMode() === 'tile' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
+            class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3.5 w-3.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Grid
+          </button>
+          <button 
+            type="button" 
+            (click)="setVendorViewMode('table')"
+            [ngClass]="vendorViewMode() === 'table' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'"
+            class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md transition-all"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3.5 w-3.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            Table
+          </button>
+        </div>
+      </div>
+      
+      <!-- Filters bar -->
+      <div class="flex flex-col md:flex-row gap-4 mb-6">
+        <div class="flex-1">
+          <input 
+            type="text" 
+            name="vendorSearch" 
+            [ngModel]="vendorSearch()" 
+            (ngModelChange)="onFilterChange($event, 'search')" 
+            placeholder="Search vendors..." 
+            class="form-control"
+          />
+        </div>
+        <div class="w-full md:w-56">
+          <select 
+            name="vendorCategoryFilter" 
+            [ngModel]="vendorCategoryFilter()" 
+            (ngModelChange)="onFilterChange($event, 'category')" 
+            class="form-control"
+          >
+            <option value="">All categories</option>
+            @for (cat of categories(); track cat.id) {
+              <option [value]="cat.name">{{ cat.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="w-full md:w-48">
+          <select 
+            name="vendorRatingFilter" 
+            [ngModel]="vendorRatingFilter()" 
+            (ngModelChange)="onFilterChange($event, 'rating')" 
+            class="form-control"
+          >
+            <option value="">Any rating</option>
+            <option value="4.8">4.8 & above</option>
+            <option value="4.5">4.5 & above</option>
+            <option value="4.0">4.0 & above</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tile (Grid) Layout -->
+      @if (vendorViewMode() === 'tile') {
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          @for (v of filteredVendors(); track v.id) {
+            <div 
+              class="rounded-xl border p-5 flex flex-col justify-between min-h-[190px] bg-card transition-all cursor-pointer hover:shadow-md"
+              [class.border-primary]="selectedVendorId === v.id"
+              [class.border-border]="selectedVendorId !== v.id"
+              [class.ring-1]="selectedVendorId === v.id"
+              [class.ring-primary]="selectedVendorId === v.id"
+              (click)="selectVendor(v.id)"
+            >
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-2.5">
+                  <h3 class="font-bold text-sm text-foreground leading-tight">{{ v.name }}</h3>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#fef3c7] text-[#b45309] text-xs font-bold shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    {{ v.rating | number:'1.1-1' }}
+                  </span>
+                </div>
+                
+                <p class="text-xs text-muted-foreground mb-4 flex items-center gap-1.5">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-3.5 w-3.5 shrink-0 text-muted-foreground"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  {{ v.serviceArea || 'Mumbai, Pune, Thane' }}
+                </p>
+                
+                <div class="flex flex-wrap gap-1.5 mb-5">
+                  @for (cat of v.preferredCategories; track cat) {
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-700 dark:text-slate-300 font-medium">
+                      {{ cat }}
+                    </span>
+                  }
+                </div>
+              </div>
+              
+              <div class="flex items-center justify-between border-t pt-3 mt-auto">
+                <span class="text-[11px] text-muted-foreground">{{ v.completedPickups || 0 }} jobs done</span>
+                <button 
+                  type="button" 
+                  (click)="selectVendor(v.id); $event.stopPropagation()" 
+                  [ngClass]="selectedVendorId === v.id ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-foreground hover:bg-muted/10'"
+                  class="px-4 py-1.5 text-xs font-semibold rounded-lg transition-colors border"
+                >
+                  {{ selectedVendorId === v.id ? 'Selected' : 'Select Vendor' }}
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+        @if (filteredVendors().length === 0) {
+          <p class="text-center text-xs text-muted-foreground py-8 animate-fade-in">No vendors found matching filters.</p>
+        }
+      }
+
+      <!-- Table Layout & Pagination -->
+      @if (vendorViewMode() === 'table') {
+        <div class="rounded-xl border border-border bg-card text-card-foreground overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="data-table min-w-full divide-y divide-border">
+              <thead class="bg-muted/40">
+                <tr>
+                  <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vendor</th>
+                  <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Rating</th>
+                  <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service Area</th>
+                  <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Preferred Categories</th>
+                  <th class="px-6 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Jobs Completed</th>
+                  <th class="px-6 py-3.5 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-border">
+                @for (v of paginatedVendors(); track v.id) {
+                  <tr 
+                    class="hover:bg-muted/10 transition-colors cursor-pointer"
+                    [ngClass]="{'bg-primary/5': selectedVendorId === v.id}"
+                    (click)="selectVendor(v.id)"
+                  >
+                    <td class="px-6 py-4 text-sm font-semibold text-foreground whitespace-nowrap">{{ v.name }}</td>
+                    <td class="px-6 py-4 text-sm whitespace-nowrap">
+                      <span class="inline-flex items-center gap-1 text-amber-500 font-bold text-xs">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="h-3 w-3"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        {{ v.rating | number:'1.1-1' }}
+                      </span>
+                    </td>
+                    <td class="px-6 py-4 text-xs text-muted-foreground whitespace-nowrap">{{ v.serviceArea || 'Mumbai, Pune, Thane' }}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                      <div class="flex flex-wrap gap-1">
+                        @for (cat of v.preferredCategories; track cat) {
+                          <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] text-slate-700 dark:text-slate-300 font-medium">
+                            {{ cat }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">{{ v.completedPickups || 0 }}</td>
+                    <td class="px-6 py-4 text-sm whitespace-nowrap text-right">
+                      <button 
+                        type="button" 
+                        (click)="selectVendor(v.id); $event.stopPropagation()" 
+                        [ngClass]="selectedVendorId === v.id ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-foreground hover:bg-muted/10'"
+                        class="px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors border shadow-sm"
+                      >
+                        {{ selectedVendorId === v.id ? 'Selected' : 'Select' }}
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-bar flex items-center justify-between border-t border-border px-6 py-4 bg-card">
+            <span class="text-xs text-muted-foreground">
+              Showing {{ filteredVendors().length ? (vendorPage() * vendorPageSize + 1) : 0 }}-{{ getMin(filteredVendors().length, (vendorPage() + 1) * vendorPageSize) }} of {{ filteredVendors().length }}
+            </span>
+            @if (vendorTotalPages() > 1) {
+              <div class="flex items-center gap-2">
+                <button 
+                  type="button"
+                  [disabled]="vendorPage() === 0" 
+                  (click)="changeVendorPage(vendorPage() - 1)" 
+                  class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Prev
+                </button>
+                <span class="text-xs font-semibold text-foreground">Page {{ vendorPage() + 1 }} / {{ vendorTotalPages() }}</span>
+                <button 
+                  type="button"
+                  [disabled]="vendorPage() === vendorTotalPages() - 1" 
+                  (click)="changeVendorPage(vendorPage() + 1)" 
+                  class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+        @if (filteredVendors().length === 0) {
+          <p class="text-center text-xs text-muted-foreground py-8 animate-fade-in">No vendors found matching filters.</p>
+        }
+      }
+    </div>
+
+    <!-- Card 4: Additional Information -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 mb-5">4. ADDITIONAL INFORMATION</h2>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <!-- Special Handling Instructions -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="specialInstructions">Special Handling Instructions</label>
+          <textarea 
+            id="specialInstructions" 
+            name="specialInstructions" 
+            [(ngModel)]="specialInstructions" 
+            rows="3" 
+            class="form-control w-full resize-none" 
+            placeholder="e.g. Keep in temperature controlled environment"
+          ></textarea>
+        </div>
+
+        <!-- Remarks -->
+        <div class="form-group">
+          <label class="form-label text-xs font-medium text-foreground mb-1.5 block" for="remarks">Remarks</label>
+          <textarea 
+            id="remarks" 
+            name="remarks" 
+            [(ngModel)]="remarks" 
+            rows="3" 
+            class="form-control w-full resize-none" 
+            placeholder="e.g. Urgent request"
+          ></textarea>
+        </div>
+      </div>
+
+      <!-- File Upload Area -->
+      <div class="mt-4">
+        <label class="form-label text-xs font-medium text-foreground mb-2 block">Images (mock upload)</label>
+        
+        <div class="file-uploader-zone flex flex-col items-center justify-center p-6 border-2 border-dashed border-border rounded-xl cursor-pointer hover:bg-muted/5 transition-all relative min-h-[110px]">
+          <input 
+            type="file" 
+            id="file-input" 
+            (change)="onFileSelected($event)" 
+            multiple 
+            accept="image/*"
+            class="hidden-file-input absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+          />
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground/60 mb-2 h-6 w-6"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span class="text-sm font-semibold text-foreground">Drop images here (demo)</span>
+        </div>
+
+        <!-- Previews -->
+        @if (wasteImages.length > 0) {
+          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 mt-4 animate-fade-in">
+            @for (img of wasteImages; track img) {
+              <div class="relative group rounded-xl overflow-hidden border border-border aspect-square bg-muted">
+                <img [src]="img.startsWith('http') ? img : '/api/files/' + img" class="w-full h-full object-cover" alt="Waste upload" />
+                <button 
+                  type="button" 
+                  (click)="removeImage($index)" 
+                  class="absolute top-1.5 right-1.5 h-6 w-6 rounded-full bg-destructive text-destructive-foreground grid place-items-center text-xs shadow hover:bg-destructive/90 transition-colors z-20"
+                  title="Remove image"
+                >
+                  &times;
+                </button>
+              </div>
+            }
+          </div>
+        }
+
+        @if (isUploading()) {
+          <div class="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+            <span class="animate-spin rounded-full h-3 w-3 border-b-2 border-primary"></span>
+            Uploading attachments...
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="flex items-center justify-end gap-3 pt-4 border-t">
+      <a routerLink="/user/requests" class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2.5 text-sm font-semibold text-foreground shadow-sm hover:bg-muted/10 transition-colors">
+        Cancel
+      </a>
+      <button 
+        type="submit" 
+        [disabled]="bookingForm.invalid || !selectedVendorId || isSubmitting() || isUploading()" 
+        class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        @if (isSubmitting()) {
+          <span class="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white mr-2"></span>
+          Creating Request...
+        } @else {
+          Submit Request
+        }
+      </button>
+    </div>
+  </form>
+</div>

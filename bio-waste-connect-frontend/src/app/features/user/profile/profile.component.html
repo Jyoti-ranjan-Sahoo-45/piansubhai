@@ -1,0 +1,214 @@
+<div class="max-w-4xl mx-auto py-4 animate-fade-in space-y-6">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-1 pb-6 mb-6 border-b">
+    <h1 class="text-3xl font-bold tracking-tight text-foreground">Settings</h1>
+    <p class="text-sm text-muted-foreground">Manage your profile details and preferences.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex flex-col items-center justify-center min-h-[250px] gap-3 text-muted-foreground">
+      <span class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
+      <p class="text-sm font-medium">Retrieving profile...</p>
+    </div>
+  } @else {
+    <!-- Card 1: Profile Details -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm relative overflow-hidden">
+      <!-- Decorator header -->
+      <div class="flex items-center justify-between mb-6 border-b pb-4">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80">PROFILE INFORMATION</h2>
+        <button 
+          type="button" 
+          (click)="toggleEdit()" 
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted/15 transition-all text-foreground"
+        >
+          @if (isEditing()) {
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            Cancel
+          } @else {
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Edit Profile
+          }
+        </button>
+      </div>
+
+      <form (ngSubmit)="saveProfile()" #profileForm="ngForm" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Full Name -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="name">Full Name *</label>
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              [ngModel]="name()" 
+              (ngModelChange)="name.set($event)" 
+              required 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+          <!-- Email (Read-only always) -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-muted-foreground/80" for="email">Email Address</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              [value]="profile()?.email" 
+              class="form-control bg-muted/40 cursor-not-allowed text-muted-foreground" 
+              disabled 
+            />
+          </div>
+
+          <!-- Contact Number -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="contact">Contact Number *</label>
+            <input 
+              type="text" 
+              id="contact" 
+              name="contact" 
+              [ngModel]="contact()" 
+              (ngModelChange)="contact.set($event)" 
+              required 
+              pattern="^[0-9]{10}$"
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+          <!-- Company -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="company">Company / Institution</label>
+            <input 
+              type="text" 
+              id="company" 
+              name="company" 
+              [ngModel]="company()" 
+              (ngModelChange)="company.set($event)" 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+
+          <!-- City -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="city">City</label>
+            <input 
+              type="text" 
+              id="city" 
+              name="city" 
+              [ngModel]="city()" 
+              (ngModelChange)="city.set($event)" 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+          <!-- District -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="district">District</label>
+            <input 
+              type="text" 
+              id="district" 
+              name="district" 
+              [ngModel]="district()" 
+              (ngModelChange)="district.set($event)" 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+          <!-- State -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="state">State</label>
+            <input 
+              type="text" 
+              id="state" 
+              name="state" 
+              [ngModel]="state()" 
+              (ngModelChange)="state.set($event)" 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+
+          <!-- Pincode -->
+          <div class="form-group flex flex-col gap-1.5">
+            <label class="form-label text-xs font-medium text-foreground" for="pincode">Pincode</label>
+            <input 
+              type="text" 
+              id="pincode" 
+              name="pincode" 
+              [ngModel]="pincode()" 
+              (ngModelChange)="pincode.set($event)" 
+              [disabled]="!isEditing()"
+              class="form-control disabled:opacity-75 disabled:cursor-not-allowed" 
+            />
+          </div>
+        </div>
+
+        <!-- Conditional Save Button Section -->
+        @if (isEditing()) {
+          <div class="flex items-center justify-end border-t border-border pt-4 mt-2 animate-fade-in">
+            <button 
+              type="submit" 
+              [disabled]="profileForm.invalid || !hasChanges() || isSaving()"
+              class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/95 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              @if (isSaving()) {
+                <span class="animate-spin rounded-full h-3 w-3 border-b-2 border-white mr-2"></span>
+                Saving Changes...
+              } @else {
+                Save Changes
+              }
+            </button>
+          </div>
+        }
+      </form>
+    </div>
+
+    <!-- Card 2: Theme Settings -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 mb-5">THEME CONFIGURATION</h2>
+      <div class="flex gap-3">
+        <button 
+          type="button" 
+          (click)="setTheme(false)"
+          [ngClass]="!isDarkMode() ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-foreground bg-card hover:bg-muted/10'"
+          class="px-5 py-2 text-xs font-semibold rounded-lg transition-colors border shadow-sm"
+        >
+          Light
+        </button>
+        <button 
+          type="button" 
+          (click)="setTheme(true)"
+          [ngClass]="isDarkMode() ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-foreground bg-card hover:bg-muted/10'"
+          class="px-5 py-2 text-xs font-semibold rounded-lg transition-colors border shadow-sm"
+        >
+          Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 3: Demo Data -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground p-6 shadow-sm">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-muted-foreground/80 mb-1.5">RESET DEMO DATA</h2>
+      <p class="text-xs text-muted-foreground mb-5">Restores all database tables and demo transactions back to their fresh seeded state.</p>
+      <button 
+        type="button" 
+        (click)="resetDemoData()"
+        [disabled]="isResetting()"
+        class="inline-flex items-center justify-center rounded-lg bg-destructive px-4 py-2.5 text-xs font-semibold text-destructive-foreground shadow transition-colors hover:bg-destructive/90 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        @if (isResetting()) {
+          <span class="animate-spin rounded-full h-3.5 w-3.5 border-b-2 border-white mr-2"></span>
+          Resetting...
+        } @else {
+          Reset Demo Data
+        }
+      </button>
+    </div>
+  }
+</div>

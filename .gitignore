@@ -1,0 +1,25 @@
+# Node
+node_modules/
+.angular/
+dist/
+bio-waste-connect-frontend/node_modules/
+bio-waste-connect-frontend/.angular/
+bio-waste-connect-frontend/dist/
+
+# Java
+target/
+*.log
+bio-waste-connect/target/
+bio-waste-connect/*.log
+bio-waste-connect/uploads/
+
+# IDEs
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.claude/
+.agents/

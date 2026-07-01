@@ -1,0 +1,341 @@
+<div class="detail-container animate-fade-in">
+  @if (isLoading()) {
+    <div class="loader-container">
+      <span class="spinner large"></span>
+      <p>Loading request details...</p>
+    </div>
+  } @else {
+    <!-- Detail Header -->
+    <div class="detail-header">
+      <a routerLink="/vendor/requests" class="back-link">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Recycling Queue
+      </a>
+      <div class="header-main">
+        <h1>Job ID: {{ request()?.requestId }}</h1>
+        <span class="badge" [class]="'badge-' + request()?.status?.toLowerCase()">{{ request()?.status?.replace('_', ' ') }}</span>
+      </div>
+    </div>
+
+    <!-- Feedbacks -->
+    @if (errorMessage()) {
+      <div class="alert alert-danger"><span>{{ errorMessage() }}</span></div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success"><span>{{ successMessage() }}</span></div>
+    }
+
+    <!-- Stepper Lifecycle -->
+    <div class="glass-card stepper-card">
+      <h3>Collection Lifecycle</h3>
+      <div class="stepper">
+        <div class="step" [class.active]="isStageActive(1)" [class.completed]="isStageCompleted(1)">
+          <div class="step-circle">1</div>
+          <div class="step-label">Submitted</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(1)"></div>
+
+        <div class="step" [class.active]="isStageActive(2)" [class.completed]="isStageCompleted(2)">
+          <div class="step-circle">2</div>
+          <div class="step-label">Bid Quoted</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(2)"></div>
+
+        <div class="step" [class.active]="isStageActive(3)" [class.completed]="isStageCompleted(3)">
+          <div class="step-circle">3</div>
+          <div class="step-label">Awaiting Pay</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(3)"></div>
+
+        <div class="step" [class.active]="isStageActive(4)" [class.completed]="isStageCompleted(4)">
+          <div class="step-circle">4</div>
+          <div class="step-label">Scheduled</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(4)"></div>
+
+        <div class="step" [class.active]="isStageActive(5)" [class.completed]="isStageCompleted(5)">
+          <div class="step-circle">5</div>
+          <div class="step-label">Collected</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(5)"></div>
+
+        <div class="step" [class.active]="isStageActive(6)" [class.completed]="isStageCompleted(6)">
+          <div class="step-circle">6</div>
+          <div class="step-label">Confirmed</div>
+        </div>
+        <div class="step-line" [class.filled]="isStageCompleted(6)"></div>
+
+        <div class="step" [class.active]="isStageActive(7)" [class.completed]="isStageCompleted(7)">
+          <div class="step-circle">7</div>
+          <div class="step-label">Disposed</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Details Grid -->
+    <div class="grid-cols-3 detail-layout">
+      <!-- General specs -->
+      <div class="glass-card span-2 spec-card">
+        <h3>Recycling Request Details</h3>
+        
+        <div class="spec-grid">
+          <div class="spec-item">
+            <span class="spec-lbl">Category</span>
+            <span class="spec-val">{{ request()?.category }}</span>
+          </div>
+          <div class="spec-item" *ngIf="request()?.customCategory">
+            <span class="spec-lbl">Custom Category</span>
+            <span class="spec-val">{{ request()?.customCategory }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-lbl">Subcategory</span>
+            <span class="spec-val">{{ request()?.subCategory || 'None' }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-lbl">Quantity weight</span>
+            <span class="spec-val">{{ request()?.quantity }} {{ request()?.unit }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-lbl">Requested Date</span>
+            <span class="spec-val">{{ request()?.pickupDate | date:'dd/MM/yyyy' }} at {{ request()?.pickupTime?.slice(0, 5) }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-lbl">Client Contact</span>
+            <span class="spec-val">{{ request()?.contactPerson }}</span>
+          </div>
+          <div class="spec-item">
+            <span class="spec-lbl">Alternate Mobile</span>
+            <span class="spec-val">{{ request()?.alternateContact || 'None' }}</span>
+          </div>
+          <div class="spec-item span-2">
+            <span class="spec-lbl">Pickup Location</span>
+            <span class="spec-val">{{ request()?.pickupLocation }}</span>
+          </div>
+          <div class="spec-item span-2" *ngIf="request()?.specialInstructions">
+            <span class="spec-lbl">Special Instructions</span>
+            <span class="spec-val">{{ request()?.specialInstructions }}</span>
+          </div>
+        </div>
+
+        <!-- Waste photos -->
+        @if (request()?.wasteImages?.length) {
+          <div class="waste-photos-section">
+            <h4>Waste Attachments</h4>
+            <div class="photos-grid">
+              @for (img of request()?.wasteImages; track img) {
+                <div class="photo-card glass-card">
+                  <img [src]="img.startsWith('http') ? img : '/api/files/' + img" alt="Waste photo" />
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Financials and Recycler Actions -->
+      <div class="glass-card bill-card">
+        <h3>Pricing & Actions</h3>
+        
+        <div class="billing-summary">
+          <div class="bill-row">
+            <span>Client Bid Estimate</span>
+            <strong>₹{{ request()?.vendorCost || 0 | number }}</strong>
+          </div>
+          <div class="bill-row">
+            <span>Platform Fee</span>
+            <strong>₹{{ request()?.platformFee || 0 | number }}</strong>
+          </div>
+          <div class="bill-row total-row">
+            <span>Total Payable Amount</span>
+            <strong>₹{{ request()?.totalAmount || 0 | number }}</strong>
+          </div>
+          <div class="bill-row">
+            <span>Billing Status</span>
+            <span class="payment-lbl" [class]="request()?.paymentStatus?.toLowerCase()">{{ request()?.paymentStatus }}</span>
+          </div>
+        </div>
+
+        <!-- Actions Panel -->
+        <div class="actions-panel">
+          <!-- Pending Quote Acceptance -->
+          @if (request()?.status === 'PENDING' && !showRejectForm()) {
+            <div class="bid-submission-form">
+              <h4>Submit Quote Bid</h4>
+              
+              <div class="form-group">
+                <label class="form-label" for="pickupCost">Estimated Collection Cost (INR) *</label>
+                <input 
+                  type="number" 
+                  id="pickupCost" 
+                  [(ngModel)]="pickupCost" 
+                  required 
+                  class="form-control" 
+                  placeholder="e.g. 1500"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dispMethod">Planned Disposal Method *</label>
+                <select 
+                  id="dispMethod" 
+                  [(ngModel)]="disposalMethod" 
+                  required 
+                  class="form-control"
+                >
+                  <option value="Recycling">Eco Friendly Recycling</option>
+                  <option value="Incineration">Controlled Incineration</option>
+                  <option value="Safe Landfill">Chemical Landfill Disposal</option>
+                  <option value="Autoclaving">Autoclaving / Sterilization</option>
+                </select>
+              </div>
+
+              <button (click)="submitQuote()" [disabled]="isSubmitting() || !pickupCost" class="btn btn-primary btn-block animate-glow">
+                Submit Quote Bid
+              </button>
+              
+              <button (click)="showRejectForm.set(true)" class="btn btn-secondary btn-block">
+                Reject Request
+              </button>
+            </div>
+          }
+
+          <!-- Reject Form details -->
+          @if (showRejectForm()) {
+            <div class="reject-form-panel">
+              <h4>Reject Collection Request</h4>
+              
+              <div class="form-group">
+                <label class="form-label" for="remarks">Reason for Rejection *</label>
+                <textarea 
+                  id="remarks" 
+                  [(ngModel)]="rejectRemarks" 
+                  required 
+                  rows="3" 
+                  class="form-control" 
+                  placeholder="e.g. Out of logistics range, unsupported category specs"
+                ></textarea>
+              </div>
+
+              <button (click)="submitReject()" [disabled]="isSubmitting() || !rejectRemarks" class="btn btn-primary btn-block">
+                Confirm Rejection
+              </button>
+              
+              <button (click)="showRejectForm.set(false)" class="btn btn-secondary btn-block">
+                Cancel
+              </button>
+            </div>
+          }
+
+          <!-- Awaiting Verification status -->
+          @if (request()?.status === 'AWAITING_VERIFICATION') {
+            <div class="status-notice notice-purple">
+              <strong>Awaiting Payment Verification</strong>
+              <p>Client has uploaded manual UPI transfer receipt. Admin validation is in progress. Once complete, collection logistics will unlock.</p>
+            </div>
+          }
+
+          <!-- Quote Provided (Awaiting User action) -->
+          @if (request()?.status === 'QUOTE_PROVIDED') {
+            <div class="status-notice notice-orange">
+              <strong>Quote Offered</strong>
+              <p>Your quote of ₹{{ request()?.vendorCost }} has been sent. Waiting for client to accept quote and submit payment receipt.</p>
+            </div>
+          }
+
+          <!-- Pickup Scheduled - mark complete -->
+          @if (request()?.status === 'PICKUP_SCHEDULED') {
+            <div class="completion-box">
+              <h4>Execute Collection Pickup</h4>
+              <p>Please transport collection vehicles to target location. Mark complete once waste is safely loaded.</p>
+              <button (click)="markCollected()" [disabled]="isSubmitting()" class="btn btn-primary btn-block animate-glow">
+                Mark Pickup Completed
+              </button>
+            </div>
+          }
+
+          <!-- Pickup Completed - wait user confirm -->
+          @if (request()?.status === 'PICKUP_COMPLETED') {
+            <div class="status-notice notice-purple">
+              <strong>Collected — Awaiting Confirmation</strong>
+              <p>You have completed collection. Client has been notified to verify receipt of service.</p>
+            </div>
+          }
+
+          <!-- Pickup Successful - upload disposal specs -->
+          @if (request()?.status === 'PICKUP_SUCCESSFUL') {
+            <div class="payment-form">
+              <h4>File Disposal Certificate</h4>
+              <p class="payment-instructions">Waste is securely gathered. Record the final processing details and attach certified disposal evidence.</p>
+              
+              <div class="form-group">
+                <label class="form-label" for="facility">Disposal Facility Location *</label>
+                <input 
+                  type="text" 
+                  id="facility" 
+                  [(ngModel)]="disposalFacility" 
+                  required 
+                  class="form-control" 
+                  placeholder="e.g. Green Planet Bio-Chemical Plant B"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dispDate">Processing Date *</label>
+                <input 
+                  type="date" 
+                  id="dispDate" 
+                  [(ngModel)]="disposalDate" 
+                  required 
+                  class="form-control"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="evidence">Disposal Evidence Image *</label>
+                <input 
+                  type="file" 
+                  id="evidence" 
+                  (change)="onEvidenceSelected($event)" 
+                  accept="image/*"
+                  required 
+                  class="form-control"
+                />
+              </div>
+
+              @if (evidencePreviewUrl) {
+                <div class="receipt-preview">
+                  <img [src]="evidencePreviewUrl" alt="Evidence preview" />
+                </div>
+              }
+
+              <button 
+                (click)="submitDisposalDetails()" 
+                [disabled]="isSubmitting() || !disposalFacility || !disposalDate || !disposalEvidence" 
+                class="btn btn-primary btn-block"
+              >
+                Submit Disposal Records
+              </button>
+            </div>
+          }
+
+          <!-- Disposed Off - download report -->
+          @if (request()?.status === 'DISPOSED_OFF') {
+            <div class="disposal-box">
+              <div class="disposal-info">
+                <h4>Disposal Record File</h4>
+                <div class="info-row"><span>Method:</span><strong>{{ request()?.disposalMethod }}</strong></div>
+                <div class="info-row"><span>Facility:</span><strong>{{ request()?.disposalFacility }}</strong></div>
+                <div class="info-row"><span>Date:</span><strong>{{ request()?.disposalDate }}</strong></div>
+              </div>
+
+              <button (click)="downloadReport()" class="btn btn-primary btn-block animate-glow">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Disposal Receipt
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</div>

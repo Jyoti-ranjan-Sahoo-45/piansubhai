@@ -1,0 +1,260 @@
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.list-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.list-header p {
+  color: var(--text-secondary);
+}
+
+/* Filters Card */
+.filter-card {
+  padding: 1.25rem 1.5rem;
+  background: var(--bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.filter-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .filter-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .filter-row {
+    grid-template-columns: 2fr repeat(3, 1fr);
+  }
+}
+
+.sub-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.date-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.date-group input {
+  padding: 0.5rem;
+}
+
+.spacer {
+  flex-grow: 1;
+}
+
+/* Table Card */
+.table-container {
+  padding: 0;
+  background: var(--bg-card);
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  padding: 1rem 1.5rem;
+  background: rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dark-theme .data-table th {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.data-table thead tr th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.data-table thead tr th:last-child {
+  border-top-right-radius: 12px;
+}
+
+.data-table td {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.data-row {
+  transition: background var(--transition-fast);
+}
+
+.data-row:hover {
+  background: rgba(0, 0, 0, 0.01);
+}
+
+.req-id {
+  color: var(--primary);
+}
+
+.cat-txt {
+  font-weight: 600;
+}
+
+.sub-cat-txt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+}
+
+.sched-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.sched-info span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.vendor-col {
+  font-weight: 500;
+}
+
+.cost-col {
+  font-size: 0.95rem;
+}
+
+.no-quote {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Badges */
+.badge {
+  white-space: nowrap;
+}
+
+.badge-pending { background-color: rgba(217, 119, 6, 0.1); color: #d97706; }
+.badge-rejected { background-color: rgba(225, 29, 72, 0.1); color: #e11d48; }
+.badge-quote_provided { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.badge-awaiting_verification { background-color: rgba(147, 51, 234, 0.1); color: #9333ea; }
+.badge-pickup_scheduled { background-color: rgba(20, 184, 166, 0.1); color: #14b8a6; }
+.badge-pickup_completed { background-color: rgba(79, 70, 229, 0.1); color: #4f46e5; }
+.badge-pickup_successful { background-color: rgba(13, 148, 136, 0.1); color: #0d9488; }
+.badge-disposed_off { background-color: rgba(22, 163, 74, 0.1); color: #16a34a; }
+.badge-closed { background-color: rgba(100, 116, 139, 0.1); color: #64748b; }
+.badge-pickup_in_progress { background-color: rgba(37, 99, 235, 0.1); color: #2563eb; }
+.badge-awaiting_user_approval { background-color: rgba(245, 158, 11, 0.1); color: #d97706; }
+.badge-awaiting_payment { background-color: rgba(245, 158, 11, 0.1); color: #d97706; }
+.badge-submitted { background-color: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+.badge-scheduled { background-color: rgba(20, 184, 166, 0.1); color: #14b8a6; }
+
+/* Payment Badges */
+.payment-badge {
+  display: inline-flex;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.payment-badge.pending { color: #d97706; }
+.payment-badge.paid { color: #16a34a; }
+.payment-badge.refunded { color: #4b5563; }
+
+/* Action btn spacing */
+.action-btn {
+  white-space: nowrap;
+}
+
+/* Pagination Control */
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  gap: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.page-btn {
+  background: transparent;
+  border: 1px solid var(--border-color);
+  padding: 0.4rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.page-btn:hover:not(:disabled) {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.page-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.page-indicator {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* No data styling */
+.no-requests-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  background: var(--bg-card);
+  gap: 0.75rem;
+}
+
+.no-data-icon {
+  color: var(--text-muted);
+}
+
+.no-requests-panel h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.no-requests-panel p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+  max-width: 420px;
+}

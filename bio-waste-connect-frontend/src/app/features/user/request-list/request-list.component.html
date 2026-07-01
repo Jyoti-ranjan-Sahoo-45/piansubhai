@@ -1,0 +1,273 @@
+<div class="list-container animate-fade-in">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between pb-6 mb-6 border-b">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-foreground">My Requests</h1>
+      <p class="text-sm text-muted-foreground mt-1">Track and manage all your pickup requests.</p>
+    </div>
+    <a routerLink="/user/requests/new" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/95 focus-visible:outline-none">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      New Request
+    </a>
+  </div>
+
+  <!-- Search & Filters Grid -->
+  <div class="rounded-xl border border-border bg-card p-5 shadow-sm space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+      <!-- Search Input -->
+      <div class="form-group">
+        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">Search Requests</label>
+        <input 
+          type="text" 
+          [(ngModel)]="search" 
+          (ngModelChange)="onSearchChange($event)" 
+          placeholder="Search by ID or details..." 
+          class="form-control"
+        />
+      </div>
+
+      <!-- Status Filter -->
+      <div class="form-group">
+        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">Status</label>
+        <select [(ngModel)]="status" (change)="applyFilters()" class="form-control">
+          <option value="">All Statuses</option>
+          <option value="SUBMITTED">Submitted</option>
+          <option value="VENDOR_REVIEW">Vendor Review</option>
+          <option value="ACCEPTED">Accepted</option>
+          <option value="QUOTE_SUBMITTED">Quote Submitted</option>
+          <option value="AWAITING_USER_APPROVAL">Awaiting Quote Approval</option>
+          <option value="AWAITING_PAYMENT">Awaiting Payment</option>
+          <option value="PAID">Paid</option>
+          <option value="SCHEDULED">Scheduled</option>
+          <option value="PICKUP_IN_PROGRESS">Pickup In Progress</option>
+          <option value="PICKUP_COMPLETED">Pickup Completed</option>
+          <option value="USER_CONFIRMATION_PENDING">User Confirmation Pending</option>
+          <option value="CONFIRMED">Confirmed</option>
+          <option value="DISPOSED_OFF">Disposed Off</option>
+          <option value="CLOSED">Closed</option>
+          <option value="REJECTED">Rejected</option>
+        </select>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="form-group">
+        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">Waste Category</label>
+        <select [(ngModel)]="category" (change)="applyFilters()" class="form-control">
+          <option value="">All Categories</option>
+          @for (cat of categories(); track cat.id) {
+            <option [value]="cat.name">{{ cat.name }}</option>
+          }
+        </select>
+      </div>
+
+      <!-- Payment Status Filter -->
+      <div class="form-group">
+        <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">Payment</label>
+        <select [(ngModel)]="paymentStatus" (change)="applyFilters()" class="form-control">
+          <option value="">All Payments</option>
+          <option value="PAID">Paid</option>
+          <option value="PENDING">Pending</option>
+          <option value="REFUNDED">Refunded</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Sub-row for date range and reset -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2 border-t border-border/50">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="date-group flex items-center gap-2">
+          <div class="flex flex-col">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">Start Date</label>
+            <input type="date" [(ngModel)]="startDate" (change)="applyFilters()" class="form-control max-w-[150px] !py-1.5" />
+          </div>
+          <span class="text-muted-foreground self-end mb-2">to</span>
+          <div class="flex flex-col">
+            <label class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block mb-1">End Date</label>
+            <input type="date" [(ngModel)]="endDate" (change)="applyFilters()" class="form-control max-w-[150px] !py-1.5" />
+          </div>
+        </div>
+      </div>
+      
+      <button 
+        type="button" 
+        (click)="resetFilters()" 
+        class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/10 transition-colors"
+      >
+        Reset Filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Requests Data Grid -->
+  @if (isLoading()) {
+    <div class="flex items-center justify-center min-h-[300px] flex-col gap-3 text-muted-foreground">
+      <span class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
+      <p class="text-sm font-medium">Fetching requests archive...</p>
+    </div>
+  } @else {
+    @if (requestsList().length === 0) {
+      <div class="rounded-xl border border-dashed border-border p-12 text-center text-muted-foreground shadow-sm bg-card glass-card">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mx-auto mb-4 text-muted-foreground/60"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <h3 class="font-semibold text-foreground text-base">No Pickup Requests Found</h3>
+        <p class="text-sm text-muted-foreground mt-1.5 max-w-sm mx-auto">Try clearing filters or search to find your requests.</p>
+      </div>
+    } @else {
+      <!-- Wrapped table layout for horizontal scrolling only -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="data-table min-w-full divide-y divide-border">
+            <thead class="bg-muted/40">
+              <tr>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('requestId')">
+                  <div class="flex items-center gap-1.5">
+                    Request ID
+                    @if (sortBy === 'requestId') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('category')">
+                  <div class="flex items-center gap-1.5">
+                    Category
+                    @if (sortBy === 'category') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('quantity')">
+                  <div class="flex items-center gap-1.5">
+                    Quantity
+                    @if (sortBy === 'quantity') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Vendor</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('createdAt')">
+                  <div class="flex items-center gap-1.5">
+                    Requested
+                    @if (sortBy === 'createdAt') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('pickupDate')">
+                  <div class="flex items-center gap-1.5">
+                    Pickup Date
+                    @if (sortBy === 'pickupDate') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Status</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground cursor-pointer hover:bg-muted/65 select-none transition-colors" (click)="toggleSort('totalAmount')">
+                  <div class="flex items-center gap-1.5">
+                    Cost
+                    @if (sortBy === 'totalAmount') {
+                      <span>{{ sortDir === 'asc' ? '▲' : '▼' }}</span>
+                    }
+                  </div>
+                </th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment</th>
+                <th class="px-6 py-4 text-left text-xs font-semibold uppercase tracking-wider text-muted-foreground"></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-border">
+              @for (req of requestsList(); track req.id) {
+                <tr class="hover:bg-muted/10 transition-colors">
+                  <td class="px-6 py-4 text-sm font-semibold text-foreground whitespace-nowrap">
+                    {{ req.requestId }}
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">
+                    <span class="font-medium text-foreground block">{{ req.category }}</span>
+                    <span class="text-xs text-muted-foreground block" *ngIf="req.subCategory">({{ req.subCategory }})</span>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">
+                    {{ req.quantity }} {{ req.unit === 'KILOGRAMS' ? 'Kg' : (req.unit | titlecase) }}
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">
+                    {{ req.vendorName || '--' }}
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">
+                    {{ req.createdAt | date:'dd/MM/yyyy' }}
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap">
+                    {{ req.pickupDate | date:'dd/MM/yyyy' }}
+                  </td>
+                  <td class="px-6 py-4 text-sm whitespace-nowrap">
+                    <span class="badge px-2.5 py-1 rounded-full text-[10px] font-bold inline-block" [class]="'badge-' + req.status.toLowerCase()">
+                      {{ req.status.replaceAll('_', ' ') | titlecase }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-foreground whitespace-nowrap font-medium">
+                    @if (req.totalAmount) {
+                      ₹{{ req.totalAmount | number }}
+                    } @else {
+                      <span class="text-xs text-muted-foreground italic">Waiting quote</span>
+                    }
+                  </td>
+                  <td class="px-6 py-4 text-sm whitespace-nowrap">
+                    @if (req.paymentStatus === 'PAID') {
+                      <span class="inline-flex px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400">Paid</span>
+                    } @else {
+                      <span class="inline-flex px-2.5 py-1 text-xs font-semibold rounded-full bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400">Unpaid</span>
+                    }
+                  </td>
+                  <td class="px-6 py-4 text-sm whitespace-nowrap text-right flex items-center justify-end gap-2">
+                    <a 
+                      [routerLink]="['/user/requests', req.id]"
+                      class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-border hover:bg-muted/20 text-xs font-semibold rounded-lg text-foreground transition-colors shadow-sm"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      <span>View</span>
+                    </a>
+                    @if (req.status === 'DISPOSED_OFF' || req.status === 'CLOSED') {
+                      <button 
+                        (click)="downloadReport(req.id, req.requestId)"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 border border-border hover:bg-muted/20 text-xs font-semibold rounded-lg text-foreground transition-colors shadow-sm"
+                        title="Download Certificate"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Export</span>
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Controls outside table scroll wrapper -->
+        <div class="pagination-bar flex items-center justify-between border-t border-border px-6 py-4 bg-card">
+          <span class="text-xs text-muted-foreground">Showing 1-{{ requestsList().length }} of {{ totalElements() }}</span>
+          @if (totalPages() > 1) {
+            <div class="flex items-center gap-2">
+              <button 
+                [disabled]="page === 0" 
+                (click)="changePage(page - 1)" 
+                class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Prev
+              </button>
+              <span class="text-xs font-semibold text-foreground">Page {{ page + 1 }} / {{ totalPages() }}</span>
+              <button 
+                [disabled]="page === totalPages() - 1" 
+                (click)="changePage(page + 1)" 
+                class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              >
+                Next
+              </button>
+            </div>
+          } @else {
+            <div class="flex items-center gap-2">
+              <button disabled class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground opacity-50 cursor-not-allowed">Prev</button>
+              <span class="text-xs font-semibold text-foreground">Page 1 / 1</span>
+              <button disabled class="page-btn inline-flex items-center justify-center rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground opacity-50 cursor-not-allowed">Next</button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

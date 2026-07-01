@@ -1,0 +1,186 @@
+<div class="dashboard-container animate-fade-in">
+  @if (isLoading()) {
+    <div class="loader-container">
+      <span class="spinner large"></span>
+      <p>Loading dashboard analytics...</p>
+    </div>
+  } @else {
+    <!-- Welcome Header -->
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between pb-6 mb-6 border-b">
+      <div>
+        <h1 class="text-3xl font-bold tracking-tight text-foreground">Welcome, {{ authService.userName() }}</h1>
+        <p class="text-sm text-muted-foreground mt-1">Track waste pickup requests, payments and disposal reports.</p>
+      </div>
+      <a routerLink="/user/requests/new" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow transition-colors hover:bg-primary/95 focus-visible:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Request Pickup
+      </a>
+    </div>
+
+    <!-- 8 KPI Grid -->
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-6">
+      <!-- Card 1: Total Requests -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">TOTAL REQUESTS</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.totalRequests || 0 }}</div>
+      </div>
+
+      <!-- Card 2: Active Requests -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">ACTIVE REQUESTS</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.activeRequests || 0 }}</div>
+      </div>
+
+      <!-- Card 3: Completed -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">COMPLETED</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.completedRequests || 0 }}</div>
+      </div>
+
+      <!-- Card 4: Total Waste Disposed -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">TOTAL WASTE DISPOSED</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.totalQuantityDisposed || 0 }} kg</div>
+      </div>
+
+      <!-- Card 5: Total Spent -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">TOTAL SPENT</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">₹{{ kpis()?.totalAmountSpent || 0 | number }}</div>
+      </div>
+
+      <!-- Card 6: Pending Quotes -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">PENDING QUOTES</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.pendingQuotes || 0 }}</div>
+      </div>
+
+      <!-- Card 7: Pending Payments -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">PENDING PAYMENTS</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">{{ kpis()?.pendingPaymentRequests || 0 }}</div>
+      </div>
+
+      <!-- Card 8: Avg Pickup Time -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between min-h-[120px]">
+        <div>
+          <span class="bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 px-2.5 py-0.5 rounded-full text-[10px] font-semibold tracking-wider inline-block">AVG PICKUP TIME</span>
+        </div>
+        <div class="text-4xl font-bold tracking-tight mt-3 text-foreground">
+          {{ kpis()?.avgTurnaroundHours ? (kpis()!.avgTurnaroundHours / 24 | number:'1.1-1') : '0.0' }} d
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Actions Grid Row 1 -->
+    <div class="grid gap-4 lg:grid-cols-3 mb-6">
+      <!-- Combined Trend (Quantity & Spend) -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 lg:col-span-2">
+        <div class="mb-4 flex items-center justify-between">
+          <div class="font-semibold text-sm text-foreground">Monthly Disposal Trend</div>
+          <div class="text-xs text-muted-foreground">Last 6 months</div>
+        </div>
+        <div class="h-72">
+          @if (analytics()?.monthlyTrend && analytics()?.monthlyTrend?.length) {
+            <canvas baseChart
+              [data]="combinedTrendChartData()"
+              [options]="combinedTrendChartOptions"
+              [type]="'line'">
+            </canvas>
+          } @else {
+            <p class="text-center text-xs text-muted-foreground py-28">No monthly trend data recorded yet</p>
+          }
+        </div>
+      </div>
+
+      <!-- Waste by Category -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6">
+        <div class="mb-4 font-semibold text-sm text-foreground">Waste by Category</div>
+        <div class="h-72">
+          @if (analytics()?.wasteByCategory && (analytics()?.wasteByCategory | keyvalue)?.length) {
+            <canvas baseChart
+              [data]="wasteCategoryChartData()"
+              [options]="wasteCategoryChartOptions"
+              [type]="'doughnut'">
+            </canvas>
+          } @else {
+            <p class="text-center text-xs text-muted-foreground py-28">No category breakdown data available</p>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts & Actions Grid Row 2 -->
+    <div class="grid gap-4 lg:grid-cols-3">
+      <!-- Status Distribution -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 lg:col-span-2">
+        <div class="mb-4 font-semibold text-sm text-foreground">Request Status Distribution</div>
+        <div class="h-72">
+          @if (analytics()?.statusDistribution && (analytics()?.statusDistribution | keyvalue)?.length) {
+            <canvas baseChart
+              [data]="statusDistributionChartData()"
+              [options]="statusDistributionChartOptions"
+              [type]="'bar'">
+            </canvas>
+          } @else {
+            <p class="text-center text-xs text-muted-foreground py-28">No request status records found</p>
+          }
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between">
+        <div>
+          <div class="mb-4 font-semibold text-sm text-foreground">Quick Actions</div>
+          <div class="grid gap-3">
+            <a routerLink="/user/requests/new" class="w-full inline-flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted/10 transition-all shadow-sm">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                Request Pickup
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            
+            <a routerLink="/user/requests" class="w-full inline-flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted/10 transition-all shadow-sm">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                My Requests
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            
+            <a routerLink="/user/payments" class="w-full inline-flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted/10 transition-all shadow-sm">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+                Pending Payments
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+            
+            <a routerLink="/user/reports" class="w-full inline-flex items-center justify-between rounded-lg border border-border bg-card px-4 py-2.5 text-xs font-semibold text-foreground hover:bg-muted/10 transition-all shadow-sm">
+              <span class="flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                Disposal Reports
+              </span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><polyline points="9 18 15 12 9 6"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

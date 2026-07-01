@@ -1,0 +1,46 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:h2:mem:sql12830834;DB_CLOSE_DELAY=-1;MODE=MySQL
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+
+  sql:
+    init:
+      mode: always
+      continue-on-error: true
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+        format_sql: true
+    defer-datasource-initialization: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+      fail-on-empty-beans: false
+    date-format: yyyy-MM-dd HH:mm:ss
+
+app:
+  jwt:
+    secret: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970337336763979244226452948404D635166546A576E5A7234753778214125442A47"
+    expiration-ms: 86400000
+
+  platform:
+    fee-percent: 5.0
+    subscription-amount: 500
+    subscription-days: 30
+
+file:
+  upload-dir: uploads

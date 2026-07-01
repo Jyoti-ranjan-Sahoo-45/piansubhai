@@ -1,0 +1,210 @@
+<div class="min-h-screen flex flex-col items-center justify-center bg-background px-4 py-12 relative overflow-hidden">
+  <!-- Glowing background elements -->
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-primary-soft/60 via-background to-background"></div>
+  <div class="absolute -right-32 top-10 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl"></div>
+  <div class="absolute -left-32 bottom-10 -z-10 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl"></div>
+
+  <div class="mb-6 flex justify-center">
+    <app-logo></app-logo>
+  </div>
+
+  <!-- Auth Card -->
+  <div class="w-full max-w-xl card-surface p-7 bg-card border border-border shadow-2xl rounded-2xl relative z-10">
+    <h1 class="text-2xl font-bold text-foreground">Create Account</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Join the BioWaste Connect waste network.</p>
+
+    <!-- Error Message Alert -->
+    @if (errorMessage()) {
+      <div class="mt-4 p-3 rounded-lg bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Tabs switcher -->
+    <div class="mt-5">
+      <div class="grid w-full grid-cols-2 bg-muted p-1 rounded-xl text-sm font-medium">
+        <button type="button" (click)="switchTab('USER')" 
+          [class.bg-card]="activeTab() === 'USER'" [class.text-foreground]="activeTab() === 'USER'" [class.shadow-sm]="activeTab() === 'USER'"
+          class="py-1.5 text-center rounded-lg text-muted-foreground transition-all">Waste Generator</button>
+        <button type="button" (click)="switchTab('VENDOR')" 
+          [class.bg-card]="activeTab() === 'VENDOR'" [class.text-foreground]="activeTab() === 'VENDOR'" [class.shadow-sm]="activeTab() === 'VENDOR'"
+          class="py-1.5 text-center rounded-lg text-muted-foreground transition-all">Service Vendor</button>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #registerForm="ngForm" class="mt-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Full Name -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Full Name / Organization</label>
+            <input 
+              type="text" 
+              name="name" 
+              [(ngModel)]="name" 
+              required 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="Apollo Hospital"
+            />
+          </div>
+
+          <!-- Email Address -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Email Address</label>
+            <input 
+              type="email" 
+              name="email" 
+              [(ngModel)]="email" 
+              required 
+              email 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="you&#64;example.com"
+            />
+          </div>
+
+          <!-- Contact Mobile -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Contact Mobile Number</label>
+            <input 
+              type="text" 
+              name="mobile" 
+              [(ngModel)]="mobile" 
+              required 
+              pattern="^[0-9]{10}$"
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="9876543210"
+            />
+          </div>
+
+          <!-- Company / Business Name (Optional) -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Company / Business Name (Optional)</label>
+            <input 
+              type="text" 
+              name="company" 
+              [(ngModel)]="company" 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="Apollo Corp Ltd."
+            />
+          </div>
+
+          <!-- State -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">State</label>
+            <select 
+              name="state" 
+              [(ngModel)]="selectedStateId" 
+              (change)="onStateChange()"
+              required 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all"
+            >
+              <option [value]="null" disabled selected>Select State</option>
+              @for (s of states(); track s.id) {
+                <option [value]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- District -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">District</label>
+            <select 
+              name="district" 
+              [(ngModel)]="selectedDistrictId" 
+              (change)="onDistrictChange()"
+              [disabled]="!selectedStateId"
+              required 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option [value]="null" disabled selected>Select District</option>
+              @for (d of districts(); track d.id) {
+                <option [value]="d.id">{{ d.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- City -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">City / Locality</label>
+            <select 
+              name="city" 
+              [(ngModel)]="selectedCityId" 
+              [disabled]="!selectedDistrictId"
+              required 
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <option [value]="null" disabled selected>Select City</option>
+              @for (c of cities(); track c.id) {
+                <option [value]="c.id">{{ c.name }}</option>
+              }
+            </select>
+          </div>
+
+          <!-- Pincode -->
+          <div>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Pincode (6 digits)</label>
+            <input 
+              type="text" 
+              name="pincode" 
+              [(ngModel)]="pincode" 
+              required 
+              pattern="^[0-9]{6}$"
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="400001"
+            />
+          </div>
+
+          <!-- Password -->
+          <div class="md:col-span-2">
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Password (min 6 characters)</label>
+            <input 
+              type="password" 
+              name="password" 
+              [(ngModel)]="password" 
+              required 
+              minlength="6"
+              class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              placeholder="••••••••"
+            />
+          </div>
+
+          <!-- Vendor preferred categories -->
+          @if (activeTab() === 'VENDOR') {
+            <div class="md:col-span-2">
+              <label class="text-xs font-semibold text-muted-foreground block mb-2">Preferred Waste Categories to Collect</label>
+              <div class="grid grid-cols-2 gap-2 p-3 bg-muted/40 border border-border/60 rounded-xl">
+                @for (cat of categories(); track cat.id) {
+                  <label class="flex items-center gap-2 text-xs font-semibold text-foreground cursor-pointer select-none">
+                    <input 
+                      type="checkbox" 
+                      [checked]="selectedCategoryIds.has(cat.id)"
+                      (change)="toggleCategory(cat.id)"
+                      class="rounded border-border text-primary focus:ring-primary/45 h-4 w-4"
+                    />
+                    <span>{{ cat.name }}</span>
+                  </label>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <button type="submit" [disabled]="registerForm.invalid || isLoading()" 
+          class="w-full inline-flex items-center justify-center rounded-xl bg-primary text-white font-semibold py-2.5 hover:bg-primary/95 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (isLoading()) {
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Registering...
+          } @else {
+            Create Account
+          }
+        </button>
+      </form>
+    </div>
+
+    <div class="mt-5 text-center text-xs text-muted-foreground">
+      Already have an account? <a routerLink="/login" class="font-bold text-primary hover:underline ml-1">Sign In</a>
+    </div>
+  </div>
+</div>

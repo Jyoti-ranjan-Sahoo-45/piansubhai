@@ -1,0 +1,175 @@
+/* ═══════════════════════════════════════════
+   BioWaste Connect — Design Token System
+   Fonts: DM Sans (body) + Syne (display)
+   Palette: Eco Green × Clean Teal × Midnight
+   ═══════════════════════════════════════════ */
+:root {
+  /* ── Typography ───────────────────────────── */
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Syne', 'DM Sans', sans-serif;
+
+  /* ── HSL Color Hues ───────────────────────── */
+  --hue-primary: 142;   /* Eco Green */
+  --hue-secondary: 174; /* Clean Teal */
+
+  /* ── Primary Palette ──────────────────────── */
+  --primary:        hsl(var(--hue-primary), 68%, 38%);
+  --primary-hover:  hsl(var(--hue-primary), 68%, 30%);
+  --primary-light:  hsl(var(--hue-primary), 65%, 94%);
+  --primary-glow:   hsla(var(--hue-primary), 68%, 38%, 0.18);
+
+  /* ── Secondary Palette ────────────────────── */
+  --secondary:       hsl(var(--hue-secondary), 62%, 38%);
+  --secondary-hover: hsl(var(--hue-secondary), 62%, 30%);
+  --secondary-light: hsl(var(--hue-secondary), 60%, 94%);
+
+  /* ── Surface Colors ───────────────────────── */
+  --bg-app:          #f0f7f4;
+  --bg-card:         rgba(255, 255, 255, 0.72);
+  --bg-card-hover:   rgba(255, 255, 255, 0.92);
+  --bg-sidebar:      rgba(255, 255, 255, 0.85);
+
+  /* ── Input States ─────────────────────────── */
+  --input-bg:        rgba(255, 255, 255, 0.6);
+  --input-bg-focus:  rgba(255, 255, 255, 0.95);
+
+  /* ── Text Colors ──────────────────────────── */
+  --text-primary:    #0c1a14;
+  --text-secondary:  #3d5a4c;
+  --text-muted:      #7a9a89;
+  --text-on-primary: #ffffff;
+
+  /* ── Border & Focus ───────────────────────── */
+  --border-color:    rgba(0, 100, 60, 0.32);
+  --border-focus:    hsl(var(--hue-primary), 68%, 42%);
+
+  /* ── Status Colors ────────────────────────── */
+  --status-pending-bg:     hsl(42, 100%, 95%);
+  --status-pending-text:   hsl(38, 90%, 35%);
+  --status-approved-bg:    hsl(var(--hue-primary), 70%, 94%);
+  --status-approved-text:  hsl(var(--hue-primary), 68%, 32%);
+  --status-rejected-bg:    hsl(350, 90%, 95%);
+  --status-rejected-text:  hsl(350, 70%, 42%);
+  --status-info-bg:        hsl(207, 90%, 94%);
+  --status-info-text:      hsl(207, 70%, 35%);
+
+  /* ── Glassmorphism ────────────────────────── */
+  --glass-blur:        blur(14px);
+  --glass-blur-heavy:  blur(24px);
+  --glass-border:      rgba(255, 255, 255, 0.55);
+  --glass-border-dark: rgba(255, 255, 255, 0.08);
+
+  /* ── Shadows ──────────────────────────────── */
+  --shadow-sm:   0 1px 4px -1px rgba(0, 80, 40, 0.06);
+  --shadow-md:   0 8px 24px -6px rgba(0, 80, 40, 0.08), 0 2px 8px -2px rgba(0, 80, 40, 0.05);
+  --shadow-lg:   0 20px 48px -12px rgba(0, 80, 40, 0.12);
+  --shadow-glow: 0 0 0 1px var(--primary), 0 4px 20px 0 hsla(var(--hue-primary), 68%, 38%, 0.35);
+
+  /* ── Border Radii ─────────────────────────── */
+  --radius-sm:    8px;
+  --radius-md:    14px;
+  --radius-lg:    22px;
+  --radius-xl:    32px;
+  --radius-round: 9999px;
+
+  /* ── Transitions ──────────────────────────── */
+  --transition-fast:   0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ── Gradient Mesh Background ─────────────── */
+  --gradient-mesh:
+    radial-gradient(ellipse 80% 60% at 10% 0%,   hsla(var(--hue-primary),  65%, 80%, 0.22) 0%, transparent 65%),
+    radial-gradient(ellipse 60% 50% at 90% 10%,  hsla(var(--hue-secondary), 60%, 78%, 0.18) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, hsla(var(--hue-primary),  70%, 85%, 0.15) 0%, transparent 65%),
+    linear-gradient(160deg, #eef8f3 0%, #f0f7f4 50%, #eaf5f0 100%);
+}
+
+/* ── Dark Theme ────────────────────────────── */
+.dark-theme {
+  --bg-app:          #07100d;
+  --bg-card:         rgba(10, 22, 16, 0.72);
+  --bg-card-hover:   rgba(14, 30, 22, 0.88);
+  --bg-sidebar:      rgba(8, 18, 13, 0.92);
+
+  --input-bg:        rgba(255, 255, 255, 0.04);
+  --input-bg-focus:  rgba(255, 255, 255, 0.08);
+
+  --text-primary:    #e8f5ee;
+  --text-secondary:  #8cbfa4;
+  --text-muted:      #4a7a5e;
+
+  --border-color:    rgba(60, 160, 100, 0.35);
+  --glass-border:    rgba(255, 255, 255, 0.06);
+
+  --primary:        hsl(var(--hue-primary), 62%, 50%);
+  --primary-hover:  hsl(var(--hue-primary), 62%, 58%);
+  --primary-light:  hsl(var(--hue-primary), 55%, 12%);
+  --primary-glow:   hsla(var(--hue-primary), 62%, 50%, 0.22);
+
+  --secondary:       hsl(var(--hue-secondary), 58%, 48%);
+  --secondary-light: hsl(var(--hue-secondary), 55%, 12%);
+
+  --shadow-sm:   0 1px 6px -1px rgba(0, 0, 0, 0.3);
+  --shadow-md:   0 10px 30px -8px rgba(0, 0, 0, 0.4), 0 2px 10px -2px rgba(0, 0, 0, 0.25);
+  --shadow-lg:   0 24px 56px -14px rgba(0, 0, 0, 0.55);
+
+  --status-pending-bg:     rgba(217, 119, 6, 0.12);
+  --status-pending-text:   #fbbf24;
+  --status-approved-bg:    rgba(5, 150, 105, 0.12);
+  --status-approved-text:  #34d399;
+  --status-rejected-bg:    rgba(225, 29, 72, 0.12);
+  --status-rejected-text:  #fb7185;
+  --status-info-bg:        rgba(2, 132, 199, 0.12);
+  --status-info-text:      #38bdf8;
+
+  --gradient-mesh:
+    radial-gradient(ellipse 70% 55% at 5%  0%,   hsla(var(--hue-primary), 50%, 25%, 0.25) 0%, transparent 65%),
+    radial-gradient(ellipse 55% 45% at 95% 15%,  hsla(var(--hue-secondary), 50%, 22%, 0.20) 0%, transparent 65%),
+    radial-gradient(ellipse 45% 35% at 50% 100%, hsla(var(--hue-primary), 55%, 20%, 0.18) 0%, transparent 65%),
+    linear-gradient(160deg, #07100d 0%, #08140f 60%, #07110c 100%);
+}
+
+/* ── Global Keyframes ──────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInLeft {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to   { transform: translateX(0);   opacity: 1; }
+}
+
+@keyframes pulseGlow {
+  0%   { box-shadow: 0 0 0 0   hsla(var(--hue-primary), 68%, 38%, 0.45); }
+  70%  { box-shadow: 0 0 0 12px hsla(var(--hue-primary), 68%, 38%, 0); }
+  100% { box-shadow: 0 0 0 0   hsla(var(--hue-primary), 68%, 38%, 0); }
+}
+
+@keyframes blobShift {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(20px, -15px) scale(1.04); }
+  66%  { transform: translate(-12px, 20px) scale(0.97); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+
+@keyframes floatDot {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-8px); }
+}
+
+/* ── Animation Utilities ───────────────────── */
+.animate-fade-in {
+  animation: fadeIn var(--transition-normal) forwards;
+}
+
+.animate-glow {
+  animation: pulseGlow 2.2s ease-out infinite;
+}

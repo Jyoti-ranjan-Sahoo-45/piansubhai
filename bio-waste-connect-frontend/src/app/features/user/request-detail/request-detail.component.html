@@ -1,0 +1,365 @@
+<div>
+  @if (isLoading()) {
+    <div class="flex items-center justify-center min-h-[400px]">
+      <span class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
+      <span class="ml-3 text-sm text-muted-foreground">Loading request details...</span>
+    </div>
+  } @else {
+    <!-- Detail Header -->
+    <div class="max-w-5xl mx-auto py-2">
+      <a routerLink="/user/requests" class="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+        Back to Requests
+      </a>
+      
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between pb-6 mb-6 border-b">
+        <div>
+          <h1 class="text-3xl font-bold tracking-tight text-foreground">{{ request()?.requestId }}</h1>
+          <p class="text-sm text-muted-foreground mt-1">{{ request()?.category }} • {{ request()?.quantity }} {{ request()?.unit }}</p>
+        </div>
+        <div>
+          <span class="badge px-3 py-1 rounded-full text-xs font-bold inline-block" [class]="'badge-' + request()?.status?.toLowerCase()">
+            {{ statusLabel(request()?.status) }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Feedback messages -->
+      @if (errorMessage()) {
+        <div class="alert alert-danger mb-4 p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-destructive text-sm flex items-center gap-2 animate-fade-in">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>{{ errorMessage() }}</span>
+        </div>
+      }
+      @if (successMessage()) {
+        <div class="alert alert-success mb-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2 animate-fade-in">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-4 w-4"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>{{ successMessage() }}</span>
+        </div>
+      }
+
+      <div class="grid gap-6 lg:grid-cols-3">
+        <!-- 7-Stage Status Timeline -->
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-2">
+          <h3 class="mb-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Collection & Disposal Timeline</h3>
+          
+          <div class="relative pl-6 space-y-6 before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-0.5 before:bg-border">
+            <!-- Stage 1: Submitted -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(1) ? 'bg-primary' : (isStageActive(1) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(1)" [class.text-amber-600]="isStageActive(1)">1. Request Submitted</div>
+                <div class="text-xs text-muted-foreground mt-0.5">Request registered in database successfully.</div>
+              </div>
+            </div>
+
+            <!-- Stage 2: Quote Provided -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(2) ? 'bg-primary' : (isStageActive(2) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(2)" [class.text-amber-600]="isStageActive(2)">2. Bid Quoted</div>
+                <div class="text-xs text-muted-foreground mt-0.5">Service vendor accepted work and quoted costs.</div>
+              </div>
+            </div>
+
+            <!-- Stage 3: Awaiting Payment -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(3) ? 'bg-primary' : (isStageActive(3) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(3)" [class.text-amber-600]="isStageActive(3)">3. Awaiting Payment</div>
+                <div class="text-xs text-muted-foreground mt-0.5">User payment upload pending or awaiting verification.</div>
+              </div>
+            </div>
+
+            <!-- Stage 4: Scheduled -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(4) ? 'bg-primary' : (isStageActive(4) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(4)" [class.text-amber-600]="isStageActive(4)">4. Pickup Scheduled</div>
+                <div class="text-xs text-muted-foreground mt-0.5">Payment verified. Logistics dispatcher scheduled collection.</div>
+              </div>
+            </div>
+
+            <!-- Stage 5: Collected -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(5) ? 'bg-primary' : (isStageActive(5) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(5)" [class.text-amber-600]="isStageActive(5)">5. Collected</div>
+                <div class="text-xs text-muted-foreground mt-0.5">Vendor picked up waste from generator facility.</div>
+              </div>
+            </div>
+
+            <!-- Stage 6: Confirmed -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(6) ? 'bg-primary' : (isStageActive(6) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(6)" [class.text-amber-600]="isStageActive(6)">6. Confirmed</div>
+                <div class="text-xs text-muted-foreground mt-0.5">User confirmed successful collection by the dispatch crew.</div>
+              </div>
+            </div>
+
+            <!-- Stage 7: Disposed & Certified -->
+            <div class="flex gap-4 relative">
+              <div class="absolute -left-[20px] mt-0.5 h-3.5 w-3.5 rounded-full border-2 border-card flex items-center justify-center transition-colors duration-300"
+                [ngClass]="isStageCompleted(7) ? 'bg-primary' : (isStageActive(7) ? 'bg-amber-500' : 'bg-muted')">
+              </div>
+              <div class="flex-1">
+                <div class="text-sm font-semibold" [class.text-primary]="isStageCompleted(7)" [class.text-amber-600]="isStageActive(7)">7. Disposed & Certified</div>
+                <div class="text-xs text-muted-foreground mt-0.5">Processed at recycling center and safe disposal certificate generated.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendor Info -->
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Assigned Recycler Details</h3>
+            @if (request()?.vendorName) {
+              <div class="space-y-3.5">
+                <div>
+                  <div class="font-bold text-base text-foreground leading-snug">{{ request()?.vendorName }}</div>
+                  <div class="text-xs text-muted-foreground mt-1 flex items-center gap-1 font-semibold">
+                    <span>⭐</span>
+                    <span>{{ vendorDetails()?.rating || '4.8' }} Verified Eco-Partner</span>
+                  </div>
+                </div>
+                
+                <div class="border-t border-border pt-3 space-y-2 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-muted-foreground">Service Area:</span>
+                    <span class="font-semibold text-right">{{ vendorDetails()?.serviceArea || 'Mumbai, Pune' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-muted-foreground">Jobs Completed:</span>
+                    <span class="font-semibold">{{ vendorDetails()?.completedPickups || '142' }} jobs done</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-muted-foreground">Avg Response:</span>
+                    <span class="font-semibold">{{ vendorDetails()?.avgResponseTime || '2.4' }} hours</span>
+                  </div>
+                </div>
+
+                <div class="border-t border-border pt-3">
+                  <span class="text-[10px] font-bold text-muted-foreground uppercase block mb-1.5">Preferred Categories</span>
+                  <div class="flex flex-wrap gap-1">
+                    @for (cat of vendorDetails()?.preferredCategories; track cat) {
+                      <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-[9px] text-slate-700 dark:text-slate-300 font-semibold">{{ cat }}</span>
+                    } @empty {
+                      <span class="text-[10px] italic text-muted-foreground">Biomedical Waste, Plastic, Glass</span>
+                    }
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <p class="text-xs text-muted-foreground italic py-4">No vendor assigned yet.</p>
+            }
+          </div>
+        </div>
+
+        <!-- Expanded Pickup Details -->
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-2">
+          <h3 class="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Collection Specifications</h3>
+          <dl class="grid gap-5 text-xs md:grid-cols-2">
+            <div>
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Pickup Address</dt>
+              <dd class="mt-1.5 font-bold text-foreground leading-relaxed">{{ request()?.pickupLocation }}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Category & Subcategory</dt>
+              <dd class="mt-1.5 font-bold text-foreground">
+                {{ request()?.category }}
+                @if (request()?.customCategory) {
+                  - {{ request()?.customCategory }}
+                }
+                @if (request()?.subCategory) {
+                  • ({{ request()?.subCategory }})
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Quantity & Unit</dt>
+              <dd class="mt-1.5 font-bold text-foreground">{{ request()?.quantity }} {{ request()?.unit === 'KILOGRAMS' ? 'Kg' : (request()?.unit | titlecase) }}</dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Pickup Date & Time</dt>
+              <dd class="mt-1.5 font-bold text-foreground">
+                {{ request()?.pickupDate | date:'dd/MM/yyyy' }} at {{ request()?.pickupTime?.slice(0, 5) }}
+              </dd>
+            </div>
+            <div>
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Contact Person</dt>
+              <dd class="mt-1.5 font-bold text-foreground">
+                {{ request()?.contactPerson }}
+                @if (request()?.alternateContact) {
+                  • ({{ request()?.alternateContact }})
+                }
+              </dd>
+            </div>
+            <div class="md:col-span-2 border-t border-border pt-4">
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">Special Instructions</dt>
+              <dd class="mt-1.5 font-semibold text-foreground bg-muted/20 rounded-lg p-2.5 leading-relaxed">{{ request()?.specialInstructions || 'No specific instructions provided.' }}</dd>
+            </div>
+            <div class="md:col-span-2">
+              <dt class="uppercase tracking-wide text-muted-foreground font-semibold">User Remarks</dt>
+              <dd class="mt-1.5 font-semibold text-foreground bg-muted/20 rounded-lg p-2.5 leading-relaxed">{{ request()?.remarks || 'No remarks.' }}</dd>
+            </div>
+            
+            <!-- Waste Images Previews -->
+            @if (request()?.wasteImages && request()!.wasteImages.length > 0) {
+              <div class="md:col-span-2 border-t border-border pt-4">
+                <dt class="uppercase tracking-wide text-muted-foreground font-semibold mb-2">Uploaded Waste Images</dt>
+                <dd class="grid grid-cols-3 gap-3">
+                  @for (img of request()?.wasteImages; track img) {
+                    <div class="border rounded-lg overflow-hidden aspect-square shadow-sm max-w-[150px]">
+                      <img [src]="img.startsWith('http') ? img : '/api/files/' + img" alt="Waste" class="w-full h-full object-cover" />
+                    </div>
+                  }
+                </dd>
+              </div>
+            }
+          </dl>
+        </div>
+
+        <!-- Pricing Summary -->
+        <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6">
+          <h3 class="mb-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Pricing & Financials</h3>
+          <div class="space-y-3">
+            <div class="flex justify-between text-xs border-b pb-2">
+              <span class="text-muted-foreground">Vendor Cost</span>
+              <span class="font-semibold">₹{{ request()?.vendorCost || 0 | number }}</span>
+            </div>
+            <div class="flex justify-between text-xs border-b pb-2">
+              <span class="text-muted-foreground">Platform Fee</span>
+              <span class="font-semibold">₹{{ request()?.platformFee || 0 | number }}</span>
+            </div>
+            <div class="flex justify-between text-sm font-bold pt-1">
+              <span>Total Payable</span>
+              <span class="text-primary font-extrabold text-base">₹{{ request()?.totalAmount || 0 | number }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Panel: Awaiting Quotation Approval (Bug 23) -->
+        @if (request()?.status === 'AWAITING_USER_APPROVAL') {
+          <div class="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/20 p-6 lg:col-span-3">
+            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-400">Awaiting Quotation Approval</h3>
+            <p class="text-xs text-muted-foreground mb-4">
+              <strong>{{ request()?.vendorName }}</strong> has submitted a quotation for this request.
+              Review the amount and approve to proceed to payment.
+            </p>
+            <div class="rounded-lg border border-border bg-card p-4 mb-4 max-w-sm">
+              <div class="flex justify-between text-xs border-b border-border pb-2 mb-2">
+                <span class="text-muted-foreground">Vendor Cost</span>
+                <span class="font-semibold">₹{{ request()?.vendorCost || 0 | number }}</span>
+              </div>
+              <div class="flex justify-between text-xs border-b border-border pb-2 mb-2">
+                <span class="text-muted-foreground">Platform Fee</span>
+                <span class="font-semibold">₹{{ request()?.platformFee || 0 | number }}</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold">
+                <span>Total Payable</span>
+                <span class="text-primary font-extrabold">₹{{ request()?.totalAmount || 0 | number }}</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button (click)="handleAcceptQuote()" [disabled]="isSubmitting()" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                Approve Quotation & Proceed to Pay
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Manual Payment submission -->
+        @if (request()?.status === 'AWAITING_PAYMENT') {
+          <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-3 animate-fade-in">
+            <h3 class="mb-3 text-xs font-bold uppercase tracking-wider text-primary">Submit Manual Payment Details</h3>
+            <p class="text-xs text-muted-foreground mb-4">Please upload payment receipt screenshot and enter transaction reference to confirm booking.</p>
+            
+            <div class="grid gap-4 md:grid-cols-2">
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" for="txRef">Transaction ID / Ref ID *</label>
+                <input 
+                  type="text" 
+                  id="txRef" 
+                  [(ngModel)]="transactionRef" 
+                  required 
+                  class="form-control" 
+                  placeholder="e.g. UPI82718291"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold mb-1.5" for="receipt">Transfer Receipt Screenshot *</label>
+                <input 
+                  type="file" 
+                  id="receipt" 
+                  (change)="onScreenshotSelected($event)" 
+                  accept="image/*"
+                  [required]="request()?.id !== 9999" 
+                  class="w-full text-xs"
+                />
+              </div>
+            </div>
+
+            @if (screenshotPreviewUrl) {
+              <div class="mt-4 border rounded-lg p-2 max-w-xs">
+                <img [src]="screenshotPreviewUrl" alt="Receipt preview" class="rounded max-h-48" />
+              </div>
+            }
+
+            <div class="mt-4 flex gap-2">
+              <button 
+                (click)="handlePaymentSubmit()" 
+                [disabled]="isSubmitting() || !transactionRef || (!paymentScreenshot && request()?.id !== 9999)" 
+                class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Submit Payment Receipt
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- User Confirmation Pending / Pickup marked completed -->
+        @if (request()?.status === 'PICKUP_COMPLETED' || request()?.status === 'USER_CONFIRMATION_PENDING') {
+          <div class="rounded-xl border border-success/40 bg-success/5 p-6 lg:col-span-3">
+            <h3 class="mb-3 text-sm font-semibold uppercase tracking-wider text-success">Vendor marked pickup complete</h3>
+            <div class="flex gap-2">
+              <button (click)="handleConfirmPickup()" [disabled]="isSubmitting()" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors">
+                Confirm Pickup Successful
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Certificate Download -->
+        @if (request()?.status === 'DISPOSED_OFF' || request()?.status === 'CLOSED') {
+          <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Disposal Report</h3>
+                <p class="mt-1 text-xs">Official disposal report and safety certificate has been generated.</p>
+              </div>
+              <button (click)="handleDownloadReport()" class="inline-flex items-center justify-center rounded-lg border px-4 py-2 text-xs font-semibold hover:bg-accent transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Certificate
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,217 @@
+<div class="space-y-6 animate-in fade-in duration-500">
+  @if (isLoading()) {
+    <div class="flex items-center justify-center min-h-[400px]">
+      <span class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
+      <span class="ml-3 text-sm text-muted-foreground">Verifying subscription status...</span>
+    </div>
+  } @else {
+    <!-- Title & Subtitle -->
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-foreground">Subscription</h1>
+      <p class="text-sm text-muted-foreground mt-1">Choose the plan that fits your operation.</p>
+    </div>
+
+    <!-- Pending Approval Banner (Bug 15) -->
+    @if (pendingApproval()) {
+      <div class="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-5 flex items-start gap-4">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6 text-amber-600 shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div class="flex-1">
+          <h3 class="font-semibold text-amber-800 dark:text-amber-300">Approval Pending</h3>
+          <p class="text-sm text-amber-700 dark:text-amber-400 mt-1">
+            Your payment for the <strong>{{ pendingPlan() }}</strong> plan (₹{{ pendingAmount() | number }}) has been submitted and is awaiting admin approval.
+            @if (pendingSince()) { <span class="block mt-0.5 text-xs">Submitted on {{ pendingSince() | date:'dd/MM/yyyy HH:mm' }}.</span> }
+            Once approved, your plan will renew automatically and this notice will disappear.
+          </p>
+        </div>
+      </div>
+    }
+
+    <!-- Current Subscription Banner Card (Bug 13) -->
+    <div class="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <span class="text-xs text-muted-foreground uppercase tracking-wider font-semibold block">Current Plan</span>
+          <span class="text-lg font-bold text-foreground mt-1 block">{{ currentPlan() }}</span>
+        </div>
+        <div>
+          <span class="text-xs text-muted-foreground uppercase tracking-wider font-semibold block">Current Cycle</span>
+          <span class="text-sm font-semibold text-foreground mt-1 block">
+            @if (cycleStart() && cycleEnd()) {
+              {{ cycleStart() | date:'dd MMM yyyy' }} — {{ cycleEnd() | date:'dd MMM yyyy' }}
+            } @else if (cycleEnd()) {
+              Until {{ cycleEnd() | date:'dd MMM yyyy' }}
+            } @else {
+              No active cycle
+            }
+          </span>
+        </div>
+        <div>
+          <span class="text-xs text-muted-foreground uppercase tracking-wider font-semibold block">Status</span>
+          <span class="inline-flex items-center gap-1.5 mt-1 px-3 py-1 rounded-full text-xs font-semibold"
+                [class.bg-emerald-50]="status() === 'ACTIVE'" [class.text-emerald-700]="status() === 'ACTIVE'"
+                [class.bg-amber-50]="status() === 'PENDING'" [class.text-amber-700]="status() === 'PENDING'"
+                [class.bg-rose-50]="status() === 'EXPIRED'" [class.text-rose-700]="status() === 'EXPIRED'">
+            <span class="h-1.5 w-1.5 rounded-full"
+                  [class.bg-emerald-600]="status() === 'ACTIVE'"
+                  [class.bg-amber-600]="status() === 'PENDING'"
+                  [class.bg-rose-600]="status() === 'EXPIRED'"></span>
+            {{ status() === 'ACTIVE' ? 'Active' : status() === 'PENDING' ? 'Pending Verification' : 'Expired' }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly/Yearly Toggle Option -->
+    <div class="flex justify-center mt-6">
+      <div class="inline-flex rounded-lg border border-border bg-muted/20 p-1">
+        <button
+          (click)="toggleBilling(false)"
+          [class.bg-card]="!isYearly()" [class.shadow-sm]="!isYearly()" [class.text-foreground]="!isYearly()"
+          class="inline-flex items-center justify-center rounded-md px-4 py-1.5 text-xs font-medium text-muted-foreground transition-all"
+        >
+          Monthly
+        </button>
+        <button
+          (click)="toggleBilling(true)"
+          [class.bg-card]="isYearly()" [class.shadow-sm]="isYearly()" [class.text-foreground]="isYearly()"
+          class="inline-flex items-center justify-center rounded-md px-4 py-1.5 text-xs font-medium text-muted-foreground transition-all gap-1"
+        >
+          Yearly <span class="text-[9px] px-1 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 font-bold">- save 16%</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Plan Card Choices Grid -->
+    <div class="grid gap-6 md:grid-cols-3 mt-6">
+      @for (plan of plans; track plan.name) {
+        <div class="rounded-2xl bg-card shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden"
+             [class.border-2]="plan.popular" [class.border-teal-600]="plan.popular" [class.dark:border-teal-500]="plan.popular"
+             [class.border]="!plan.popular" [class.border-border]="!plan.popular">
+          @if (plan.popular) {
+            <div class="absolute top-0 right-0 bg-teal-600 dark:bg-teal-500 text-white text-[9px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider">
+              ✨ Most popular
+            </div>
+          }
+          <div>
+            <h3 class="text-lg font-bold text-foreground">{{ plan.name }}</h3>
+            <div class="mt-4 flex items-baseline">
+              <span class="text-3xl font-extrabold tracking-tight" [class.text-teal-600]="plan.popular" [class.dark:text-teal-400]="plan.popular">₹{{ (isYearly() ? plan.yearly : plan.monthly) | number }}</span>
+              <span class="ml-1 text-sm text-muted-foreground">/{{ isYearly() ? 'yr' : 'mo' }}</span>
+            </div>
+            <ul class="mt-6 space-y-3.5 text-sm text-muted-foreground">
+              @for (f of plan.features; track f) {
+                <li class="flex items-center gap-2">
+                  <svg class="h-4 w-4 text-emerald-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  <span>{{ f }}</span>
+                </li>
+              }
+            </ul>
+          </div>
+          <div class="mt-8">
+            <button
+              (click)="openPlanModal(plan.name)"
+              [disabled]="pendingApproval()"
+              [class]="plan.popular 
+                ? 'w-full inline-flex items-center justify-center rounded-lg bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 text-sm font-semibold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed' 
+                : 'w-full inline-flex items-center justify-center rounded-lg border border-border bg-card text-foreground hover:bg-muted/10 px-4 py-2.5 text-sm font-semibold transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed'"
+            >
+              @if (status() === 'ACTIVE' && currentPlan() === plan.name) {
+                Renew
+              } @else if (status() === 'ACTIVE') {
+                Switch
+              } @else {
+                Select Plan
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Renew / Switch Payment Modal (Bug 14) -->
+  @if (showModal() && modalPlan()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200" (click)="closeModal()">
+      <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card text-card-foreground shadow-2xl animate-in zoom-in-95 duration-200" (click)="$event.stopPropagation()">
+        <!-- Modal header -->
+        <div class="flex items-center justify-between border-b border-border p-5">
+          <div>
+            <h3 class="text-lg font-bold text-foreground">{{ status() === 'ACTIVE' && currentPlan() === modalPlan()!.name ? 'Renew' : 'Subscribe to' }} {{ modalPlan()!.name }}</h3>
+            <p class="text-xs text-muted-foreground mt-0.5">Complete payment and upload proof for verification.</p>
+          </div>
+          <button (click)="closeModal()" class="rounded-lg p-1.5 text-muted-foreground hover:bg-muted/20 transition-colors">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-5">
+          <!-- Plan summary -->
+          <div class="rounded-xl border border-border bg-muted/20 p-4 grid grid-cols-2 gap-3 text-sm">
+            <div>
+              <span class="text-[11px] text-muted-foreground uppercase tracking-wider block">Plan</span>
+              <span class="font-semibold text-foreground">{{ modalPlan()!.name }}</span>
+            </div>
+            <div>
+              <span class="text-[11px] text-muted-foreground uppercase tracking-wider block">Cycle Duration</span>
+              <span class="font-semibold text-foreground">{{ modalCycleLabel() }}</span>
+            </div>
+            <div class="col-span-2 border-t border-border pt-3 flex items-baseline justify-between">
+              <span class="text-[11px] text-muted-foreground uppercase tracking-wider">Amount Payable</span>
+              <span class="text-2xl font-extrabold text-teal-600 dark:text-teal-400">₹{{ modalAmount() | number }}</span>
+            </div>
+          </div>
+
+          <!-- Bank details -->
+          <div class="rounded-xl border border-border p-4 text-sm">
+            <h4 class="font-semibold text-foreground mb-2">Transfer To</h4>
+            <div class="space-y-1.5 text-muted-foreground">
+              <div class="flex justify-between"><span>Account Name</span><span class="font-medium text-foreground">{{ bank.accountName }}</span></div>
+              <div class="flex justify-between"><span>Account No.</span><span class="font-medium text-foreground">{{ bank.accountNumber }}</span></div>
+              <div class="flex justify-between"><span>IFSC</span><span class="font-medium text-foreground">{{ bank.ifsc }}</span></div>
+              <div class="flex justify-between"><span>Bank</span><span class="font-medium text-foreground">{{ bank.bankName }}</span></div>
+              <div class="flex justify-between"><span>UPI</span><span class="font-medium text-primary">{{ bank.upi }}</span></div>
+            </div>
+          </div>
+
+          @if (errorMessage()) {
+            <div class="bg-destructive/10 border border-destructive/25 text-destructive rounded-lg p-3 text-xs">
+              {{ errorMessage() }}
+            </div>
+          }
+
+          <!-- Upload form -->
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-foreground mb-1.5">Transaction Reference / UTR *</label>
+              <input type="text" [(ngModel)]="transactionRef" placeholder="e.g. 3021xxxxxx" class="form-control w-full" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-foreground mb-1.5">Bank Receipt / Transaction Screenshot *</label>
+              <input type="file" (change)="onFileSelected($event)" accept="image/*" class="form-control w-full" />
+            </div>
+            @if (previewUrl) {
+              <div class="border border-border rounded-xl p-2 max-w-[220px]">
+                <img [src]="previewUrl" alt="Receipt preview" class="rounded max-h-32 object-contain w-full" />
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Modal footer -->
+        <div class="flex items-center justify-end gap-3 border-t border-border p-5">
+          <button (click)="closeModal()" class="inline-flex items-center justify-center rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground hover:bg-muted/10 transition-colors">
+            Cancel
+          </button>
+          <button (click)="submitPayment()" [disabled]="isSubmitting()" class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            @if (isSubmitting()) {
+              <span class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
+              <span>Submitting...</span>
+            } @else {
+              <span>Submit Payment Proof</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,92 @@
+<div class="max-w-7xl mx-auto space-y-6 animate-fade-in">
+  <!-- Page Header -->
+  <div class="flex flex-col gap-1 pb-6 border-b">
+    <h1 class="text-3xl font-bold tracking-tight text-foreground">Admin Dashboard</h1>
+    <p class="text-sm text-muted-foreground">Platform-wide operations and revenue.</p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex flex-col items-center justify-center min-h-[350px] gap-3 text-muted-foreground">
+      <span class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></span>
+      <p class="text-sm font-medium">Loading dashboard telemetry...</p>
+    </div>
+  } @else {
+    <!-- KPI Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Total Users -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Total Users</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">{{ stats()?.totalUsers || 0 }}</h2>
+        </div>
+      </div>
+
+      <!-- Total Vendors -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Total Vendors</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">{{ stats()?.totalVendors || 0 }}</h2>
+        </div>
+      </div>
+
+      <!-- Active Requests -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Active Requests</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">{{ stats()?.activeRequests || 0 }}</h2>
+        </div>
+      </div>
+
+      <!-- Total Revenue -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Total Revenue</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">₹{{ (stats()?.totalRevenue || 0) | number }}</h2>
+        </div>
+      </div>
+
+      <!-- Platform Fees -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Platform Fees</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">₹{{ (stats()?.platformFees || 0) | number }}</h2>
+        </div>
+      </div>
+
+      <!-- Reports Generated -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">Reports Generated</span>
+          <h2 class="text-4xl font-extrabold tracking-tight text-foreground mt-3">{{ stats()?.reportsGenerated || 0 }}</h2>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4">
+      <!-- Chart 1: Revenue Line Chart -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <h3 class="text-sm font-bold tracking-tight text-foreground mb-4">Monthly Revenue & Fees</h3>
+        <div class="h-80 w-full relative">
+          <canvas baseChart
+                  [data]="revenueChartData()"
+                  [options]="revenueChartOptions"
+                  [type]="'line'">
+          </canvas>
+        </div>
+      </div>
+
+      <!-- Chart 2: Requests Status Bar Chart -->
+      <div class="rounded-xl border border-border bg-card p-6 shadow-sm">
+        <h3 class="text-sm font-bold tracking-tight text-foreground mb-4">Requests by Status</h3>
+        <div class="h-80 w-full relative">
+          <canvas baseChart
+                  [data]="requestsChartData()"
+                  [options]="requestsChartOptions"
+                  [type]="'bar'">
+          </canvas>
+        </div>
+      </div>
+    </div>
+  }
+</div>

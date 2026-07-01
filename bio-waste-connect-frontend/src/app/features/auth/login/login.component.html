@@ -1,0 +1,97 @@
+<div class="min-h-screen flex flex-col items-center justify-center bg-background px-4 relative overflow-hidden">
+  <!-- Glowing background elements -->
+  <div class="absolute inset-0 -z-10 bg-gradient-to-b from-primary-soft/60 via-background to-background"></div>
+  <div class="absolute -right-32 top-10 -z-10 h-72 w-72 rounded-full bg-primary/10 blur-3xl"></div>
+  <div class="absolute -left-32 bottom-10 -z-10 h-72 w-72 rounded-full bg-teal-400/10 blur-3xl"></div>
+
+  <div class="mb-6 flex justify-center">
+    <app-logo></app-logo>
+  </div>
+
+  <!-- Auth Card -->
+  <div class="w-full max-w-md card-surface p-7 bg-card border border-border shadow-2xl rounded-2xl relative z-10">
+    <h1 class="text-2xl font-bold text-foreground">Welcome back</h1>
+    <p class="mt-1 text-sm text-muted-foreground">Sign in to your BioWaste Connect account.</p>
+
+    <!-- Error Message Alert -->
+    @if (errorMessage()) {
+      <div class="mt-4 p-3 rounded-lg bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 shrink-0"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+
+    <!-- Tabs selector -->
+    <div class="mt-5">
+      <div class="grid w-full grid-cols-3 bg-muted p-1 rounded-xl text-sm font-medium">
+        <button type="button" (click)="setRole('USER')" 
+          [class.bg-card]="role === 'USER'" [class.text-foreground]="role === 'USER'" [class.shadow-sm]="role === 'USER'"
+          class="py-1.5 text-center rounded-lg text-muted-foreground transition-all">User</button>
+        <button type="button" (click)="setRole('VENDOR')" 
+          [class.bg-card]="role === 'VENDOR'" [class.text-foreground]="role === 'VENDOR'" [class.shadow-sm]="role === 'VENDOR'"
+          class="py-1.5 text-center rounded-lg text-muted-foreground transition-all">Vendor</button>
+        <button type="button" (click)="setRole('ADMIN')" 
+          [class.bg-card]="role === 'ADMIN'" [class.text-foreground]="role === 'ADMIN'" [class.shadow-sm]="role === 'ADMIN'"
+          class="py-1.5 text-center rounded-lg text-muted-foreground transition-all">Admin</button>
+      </div>
+
+      <form (ngSubmit)="onSubmit()" #loginForm="ngForm" class="mt-5 space-y-4">
+        <div>
+          <label class="text-xs font-semibold text-muted-foreground block mb-1">Email Address</label>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            email
+            class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all"
+            placeholder="you&#64;example.com"
+          />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-semibold text-muted-foreground">Password</label>
+            <a href="#" class="text-xs text-primary hover:underline font-medium">Forgot password?</a>
+          </div>
+          <input
+            type="password"
+            name="password"
+            [(ngModel)]="password"
+            required
+            class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all"
+            placeholder="••••••••"
+          />
+        </div>
+
+        <button type="submit" [disabled]="loginForm.invalid || isLoading()" 
+          class="w-full inline-flex items-center justify-center rounded-xl bg-primary text-white font-semibold py-2.5 hover:bg-primary/95 transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+          @if (isLoading()) {
+            <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Signing in...
+          } @else {
+            Login
+          }
+        </button>
+      </form>
+    </div>
+
+    <!-- Demo Credentials Quick Loader -->
+    <div class="mt-5 rounded-xl border border-border bg-muted/40 p-3 text-xs">
+      <div class="font-semibold text-muted-foreground uppercase tracking-wider text-[10px]">Demo credentials</div>
+      <div class="mt-2 grid grid-cols-3 gap-2">
+        <button type="button" (click)="fillDemo('USER')" class="rounded-lg border border-border bg-card px-2.5 py-1.5 font-medium hover:bg-muted/80 text-foreground transition-all">User</button>
+        <button type="button" (click)="fillDemo('VENDOR')" class="rounded-lg border border-border bg-card px-2.5 py-1.5 font-medium hover:bg-muted/80 text-foreground transition-all">Vendor</button>
+        <button type="button" (click)="fillDemo('ADMIN')" class="rounded-lg border border-border bg-card px-2.5 py-1.5 font-medium hover:bg-muted/80 text-foreground transition-all">Admin</button>
+      </div>
+    </div>
+
+    <p class="mt-5 text-center text-xs text-muted-foreground">
+      Don't have an account? 
+      <a routerLink="/register" class="font-bold text-primary hover:underline ml-1">Register</a>
+    </p>
+  </div>
+</div>

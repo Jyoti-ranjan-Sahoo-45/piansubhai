@@ -1,0 +1,39 @@
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.data-table th {
+  padding: 1rem 1.5rem;
+  background: rgba(0, 0, 0, 0.04) !important;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.dark-theme .data-table th {
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+
+.data-table td {
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+  color: var(--text-primary);
+}
+
+/* Fix for table header rounded corners overflowing the border-radius container */
+.data-table thead tr th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.data-table thead tr th:last-child {
+  border-top-right-radius: 12px;
+}
+
+/* Fix for pagination / table footer rounding alignment */
+.pagination-bar {
+  background: var(--bg-card);
+}

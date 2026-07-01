@@ -1,0 +1,21 @@
+package com.biowaste.model.enums;
+
+public enum RequestStatus {
+    DRAFT,
+    SUBMITTED,
+    VENDOR_REVIEW,
+    ACCEPTED,
+    REJECTED,
+    QUOTE_SUBMITTED,
+    AWAITING_USER_APPROVAL,
+    AWAITING_PAYMENT,
+    PAID,
+    SCHEDULED,
+    PICKUP_IN_PROGRESS,
+    PICKUP_COMPLETED,
+    USER_CONFIRMATION_PENDING,
+    CONFIRMED,
+    DISPOSED_OFF,
+    CLOSED
+}
+

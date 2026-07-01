@@ -1,0 +1,49 @@
+- Vendor, dashboard, remove “Open bidding queue” button.
+- When i click notification button, it should show an indicator on the icon that the button is clicked, the dialog box that opens after clicking notification should close after i click anywhere else.
+- Vendor, pickup requests, search bar, date picker and filters not working make them functional also implement pagination to all tables.
+- Vendor, pickup requests, action buttons, add a download button to download the details on the request.
+- Vendor, pickup requests, action buttons, view button should open a page that shows the details of the request, currently it is redirecting to the login page.
+- Request tables, payment status, paid should be in a green status tile indicator and unpaid in a red status tile indicator for all kinds of logins.
+- All tables for every login should have proper search bar, multiple relevant filter options, proper date pickers, along with proper pagination and sorting.
+- Vendor, reports, filter and date picker option not available.
+- Vendor, reports, view action button should open a page that shows the details of the report, currently downloads the reports.
+- Vendor, reports, add a download action button which downloads the report as a pdf.
+- Vendor, reports, improve the UI design of the PDF in a more professional industry standard approach.
+- Vendor, reports, search bar needs to fix, when i type something and then backspace one letter it instantly unselects the search bar and i have to select the search bar and backspace again one by one for each letter. Should not happen that way.
+- Vendor, subscription, on top where it shows the current plan, expires and cycle, instead of expires say “current cycle” and display the start and end date of that subscription.
+- Vendor, subscription, when i click renew or switch it currently opens a section below, remove that and open a modal that properly states the plan name, the new cycle duration cost of the subscription, the bank details where the money is to be transferred and an option to upload file to upload bank receipt and transaction screenshot in a professional UI design that matches the platform.
+- Vendor, subscription, when i submit the payment proof, a pending request should show on the screen specifying that the approval from admin is pending. Once the approval is done the request vanishes and the plan is renewed.
+- Vendor, earnings, remove export csv button.
+- Vendor, earning, add a view action button that opens a page that shows details of that earning.
+- Vendor, earning, add a download action button that downloads a PDF showing the details of the earning in professional UI design that matches the application theme.
+- Vendor, earning, search bar needs to fix, when i type something and then backspace one letter it instantly unselects the search bar and i have to select the search bar and backspace again one by one for each letter. Should not happen that way.
+- Vendor, earnings, add proper filter and date picker option along with pagination and sorting for the table.
+- Vendor, settings, profile section should have a edit button on top right corner, which only when clicked should allow editing of the profile fields, save changes button should only be visible after the edit button is clicked and enabled only when there are changes made.
+- Vendor, Profile icon on top right of the page when i click profile settings it redirects to dashboard should redirect to settings.
+- User, after user sends a request and vendor provides the quote amount, the request status should be, “awaiting quotation approval” and the user should have an option to see the quotation amount and to approve and pay that amount, these pending payments should be visible in the pending payments section for the user.
+- Admin, users section, platform admin should not show as a user. There is only one admin and it wont be shown in user or vendor.
+- Admin, users section, when a user is suspended using the action button the suspend action button will change to activate for that user.
+- Admin, user section, remove delete option in action buttons.
+- Admin, user section, remove export csv button.
+- Admin, user section, add download button for each user row as action button which will download the details of the user as a pdf.
+- Admin, user section, add view button for each user that goes to a page that shows details of the user.
+- Admin, user section, add proper filters and date picker; pagination and sorting for the table.
+- Admin, vendor section, when a vendor is suspended using the action button the suspend action button will change to activate for that vendor.
+- Admin, vendor section, remove delete option in action buttons.
+- Admin, vendor section, remove export csv button.
+- Admin, vendor section, add download button for each vendor row as action button which will download the details of the vendor as a pdf.
+- Admin, vendor section, add view button for each vendor that goes to a page that shows details of the vendor.
+- Admin, vendor section, add proper filters and date picker; pagination and sorting for the table.
+- Admin, requests section, remove export csv button.
+- Admin, requests section, add download button for each requests row as action button which will download the details of the requests as a pdf.
+- Admin, requests section, add view button for each requests that goes to a page that shows details of the requests.
+- Admin, requests section, add proper filters and date picker; pagination and sorting for the table.
+- Admin, status chip indicator UI needs to fix, currently becomes two lines with broken chip, should be one line with proper status indicator chip.
+- Admin, subscription section, remove export csv button.
+- Admin, subscription section, add download button for each subscription row as action button which will download the details of the subscription as a pdf.
+- Admin, subscription section, add view button for each subscription that goes to a page that shows details of the subscription.
+- Admin, subscription section, add proper filters and date picker; pagination and sorting for the table.
+- Admin, subscription section, pending approvals, amount paid number is wrong, should be same as the subscription amount from the vendor interface. Currently shows different.
+- Admin, subscription section, pending approvals, View receipt button is not working, currently taking to another weblink that says cannot GET path.
+- Admin, subscription section, pending approvals, Action button should have only two buttons one view another approve, view opens a page and shows details of the subscription request and approve button approves and activates the subscription.
+- Admin, audit log, audit log not keeping record of all possible actions, currently just recording a few.

@@ -1,0 +1,137 @@
+<div class="settings-container animate-fade-in">
+  @if (isLoading()) {
+    <div class="loader-container">
+      <span class="spinner large"></span>
+      <p>Loading settings...</p>
+    </div>
+  } @else {
+    <h1 class="settings-title">Vendor Settings</h1>
+
+    <!-- PROFILE CARD -->
+    <div class="settings-card shadow-sm">
+      <div class="flex items-center justify-between border-b pb-4 mb-4">
+        <div class="card-section-title !mb-0">PROFILE INFORMATION</div>
+        <button 
+          type="button" 
+          (click)="toggleEdit()" 
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-muted/15 transition-all text-foreground"
+        >
+          @if (isEditing()) {
+            Cancel
+          } @else {
+            Edit Settings
+          }
+        </button>
+      </div>
+      
+      <div class="inputs-grid">
+        <div class="input-group">
+          <label class="input-label">Vendor Name</label>
+          <input 
+            type="text" 
+            [ngModel]="name()" 
+            (ngModelChange)="name.set($event)" 
+            [disabled]="!isEditing()"
+            class="settings-input disabled:opacity-75 disabled:cursor-not-allowed" 
+            placeholder="Enter vendor name" 
+          />
+        </div>
+        
+        <div class="input-group">
+          <label class="input-label">Email</label>
+          <input 
+            type="email" 
+            [value]="email()" 
+            class="settings-input disabled-input cursor-not-allowed" 
+            disabled 
+          />
+        </div>
+        
+        <div class="input-group">
+          <label class="input-label">Mobile</label>
+          <input 
+            type="text" 
+            [ngModel]="contact()" 
+            (ngModelChange)="contact.set($event)" 
+            [disabled]="!isEditing()"
+            class="settings-input disabled:opacity-75 disabled:cursor-not-allowed" 
+            placeholder="Enter mobile number" 
+          />
+        </div>
+        
+        <div class="input-group">
+          <label class="input-label">Service Area</label>
+          <input 
+            type="text" 
+            [ngModel]="serviceArea()" 
+            (ngModelChange)="serviceArea.set($event)" 
+            [disabled]="!isEditing()"
+            class="settings-input disabled:opacity-75 disabled:cursor-not-allowed" 
+            placeholder="Enter service area" 
+          />
+        </div>
+      </div>
+
+      <!-- Preferred Categories Badges -->
+      <div class="badges-row mt-4">
+        @for (cat of profile()?.preferredCategories; track cat) {
+          <span class="category-badge">{{ cat }}</span>
+        } @empty {
+          <span class="category-badge empty">No preferred categories</span>
+        }
+      </div>
+
+      <!-- Action Footer -->
+      @if (isEditing()) {
+        <div class="card-footer mt-4 border-t pt-4 flex justify-end">
+          <button 
+            (click)="saveProfile()" 
+            [disabled]="isSaving() || !hasChanges()" 
+            class="btn-save shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            @if (isSaving()) {
+              <span class="spinner small"></span> Saving...
+            } @else {
+              Save Changes
+            }
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- THEME CARD -->
+    <div class="settings-card shadow-sm">
+      <div class="card-section-title">THEME</div>
+      
+      <div class="theme-buttons-container">
+        <button 
+          (click)="setTheme(false)" 
+          [class.active]="!isDarkMode()" 
+          class="theme-toggle-btn">
+          Light
+        </button>
+        <button 
+          (click)="setTheme(true)" 
+          [class.active]="isDarkMode()" 
+          class="theme-toggle-btn">
+          Dark
+        </button>
+      </div>
+    </div>
+
+    <!-- DEMO DATA CARD -->
+    <div class="settings-card shadow-sm">
+      <div class="card-section-title">DEMO DATA</div>
+      
+      <div class="demo-data-container">
+        <button (click)="resetDemoData()" [disabled]="isResetting()" class="btn-reset shadow-sm">
+          @if (isResetting()) {
+            <span class="spinner small"></span> Resetting...
+          } @else {
+            Reset Demo Data
+          }
+        </button>
+      </div>
+    </div>
+  }
+</div>
