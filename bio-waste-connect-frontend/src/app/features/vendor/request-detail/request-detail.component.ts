@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -25,6 +25,13 @@ export class VendorRequestDetailComponent implements OnInit {
   isSubmitting = signal(false);
   errorMessage = signal<string | null>(null);
   successMessage = signal<string | null>(null);
+
+  clientLocation = computed(() => {
+    const loc = this.request()?.pickupLocation;
+    if (!loc) return 'Bhubaneswar';
+    const parts = loc.split(',');
+    return parts.length > 1 ? parts[1].trim() : parts[0].trim();
+  });
 
   // Bidding Form
   pickupCost: number | null = null;
@@ -215,6 +222,19 @@ export class VendorRequestDetailComponent implements OnInit {
         this.errorMessage.set('Disposal report PDF download failed.');
       }
     });
+  }
+
+  statusLabel(status: string | undefined | null): string {
+    if (!status) return '';
+    const map: Record<string, string> = {
+      'AWAITING_USER_APPROVAL': 'Awaiting Quotation Approval',
+      'AWAITING_PAYMENT': 'Awaiting Payment',
+      'USER_CONFIRMATION_PENDING': 'Awaiting Client Confirmation',
+      'PICKUP_IN_PROGRESS': 'Pickup In Progress',
+      'PICKUP_COMPLETED': 'Pickup Completed',
+      'DISPOSED_OFF': 'Disposed Off'
+    };
+    return map[status] || status.replaceAll('_', ' ');
   }
 
   isStageCompleted(stage: number): boolean {

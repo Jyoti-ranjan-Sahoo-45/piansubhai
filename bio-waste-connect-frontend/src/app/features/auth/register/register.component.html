@@ -155,16 +155,22 @@
 
           <!-- Password -->
           <div class="md:col-span-2">
-            <label class="text-xs font-semibold text-muted-foreground block mb-1">Password (min 6 characters)</label>
+            <label class="text-xs font-semibold text-muted-foreground block mb-1">Password (min 8 chars, uppercase, lowercase, number & special char)</label>
             <input 
               type="password" 
               name="password" 
               [(ngModel)]="password" 
               required 
-              minlength="6"
+              minlength="8"
+              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$"
+              #passwordInput="ngModel"
               class="w-full rounded-xl border border-border bg-card text-foreground px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/45 focus:border-primary transition-all" 
+              [class.border-destructive]="passwordInput.invalid && passwordInput.touched"
               placeholder="••••••••"
             />
+            @if (passwordInput.invalid && passwordInput.touched) {
+              <p class="text-[10px] text-destructive mt-1">Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character (e.g. &#64;$!%*?&).</p>
+            }
           </div>
 
           <!-- Vendor preferred categories -->

@@ -12,7 +12,7 @@ import { PickupRequestResponse } from '../../../../core/models/api.models';
   template: `
     <div class="max-w-4xl mx-auto py-4 animate-fade-in space-y-6">
       <!-- Back Navigation -->
-      <a routerLink="/user/reports" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
+      <a [routerLink]="isVendor() ? '/vendor/reports' : '/user/reports'" class="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
         Back to Reports
       </a>
@@ -166,8 +166,10 @@ export class ReportDetailComponent implements OnInit {
   request = signal<PickupRequestResponse | null>(null);
   isLoading = signal(true);
   errorMessage = signal<string | null>(null);
+  isVendor = signal(false);
 
   ngOnInit(): void {
+    this.isVendor.set(this.router.url.includes('/vendor'));
     this.loadReportDetail();
   }
 
@@ -175,11 +177,15 @@ export class ReportDetailComponent implements OnInit {
     this.isLoading.set(true);
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!id) {
-      this.router.navigate(['/user/reports']);
+      this.router.navigate([this.isVendor() ? '/vendor/reports' : '/user/reports']);
       return;
     }
 
-    this.requestService.getRequestDetail(id).subscribe({
+    const requestDetail$ = this.isVendor()
+      ? this.requestService.getVendorRequestDetail(id)
+      : this.requestService.getRequestDetail(id);
+
+    requestDetail$.subscribe({
       next: (res) => {
         this.isLoading.set(false);
         if (res.success && res.data) {
@@ -200,7 +206,11 @@ export class ReportDetailComponent implements OnInit {
     if (!req) return;
 
     this.toastService.info('Downloading certificate PDF...');
-    this.requestService.downloadUserReport(req.id).subscribe({
+    const download$ = this.isVendor()
+      ? this.requestService.downloadVendorReport(req.id)
+      : this.requestService.downloadUserReport(req.id);
+
+    download$.subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const a = document.createElement('a');

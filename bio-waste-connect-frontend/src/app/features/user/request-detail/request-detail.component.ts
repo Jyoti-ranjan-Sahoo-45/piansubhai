@@ -16,7 +16,7 @@ const DUMMY_REQUEST: PickupRequestResponse = {
   customCategory: '',
   subCategory: 'Pathological Waste',
   quantity: 120,
-  unit: 'KG',
+  unit: 'KILOGRAMS',
   pickupLocation: 'Apollo Hospital Pvt Ltd, Mumbai, Maharashtra - 400001',
   pickupDate: '2026-06-29',
   pickupTime: '10:00',

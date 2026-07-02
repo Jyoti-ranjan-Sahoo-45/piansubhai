@@ -32,7 +32,7 @@ export class RequestNewComponent implements OnInit {
   customCategory = '';
   subCategory = '';
   quantity: number | null = null;
-  unit = 'KG';
+  unit = 'KILOGRAMS';
   
   // Location cascading signals
   states = signal<State[]>([]);

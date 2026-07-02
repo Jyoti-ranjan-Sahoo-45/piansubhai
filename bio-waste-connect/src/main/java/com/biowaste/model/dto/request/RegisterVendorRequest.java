@@ -34,7 +34,8 @@ public class RegisterVendorRequest {
     @NotBlank @Pattern(regexp = "^[0-9]{6}$")
     private String pincode;
 
-    @NotBlank @Size(min = 6, max = 100)
+    @NotBlank
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,100}$", message = "Password must be at least 8 characters long, contain at least one uppercase letter, one lowercase letter, one digit, and one special character")
     private String password;
 
     private Set<Long> preferredCategoryIds;
