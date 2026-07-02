@@ -36,6 +36,7 @@ public class DataInitializer implements CommandLineRunner {
     private final RequestStatusHistoryRepository requestStatusHistoryRepository;
     private final RequestImageRepository requestImageRepository;
     private final AuditLogRepository auditLogRepository;
+    private final VendorSubscriptionRepository vendorSubscriptionRepository;
     private final JdbcTemplate jdbcTemplate;
     private final PasswordEncoder passwordEncoder;
 
@@ -370,6 +371,44 @@ public class DataInitializer implements CommandLineRunner {
         }
         vendorRepository.save(vendor3);
         log.info("Vendor 3 created/updated: zerowaste@biowaste.io (Subscription: ACTIVE 299d)");
+
+        // Seed VendorSubscription records for demo vendors so the "All Subscriptions" tab works
+        if (vendorSubscriptionRepository.count() == 0) {
+            vendorSubscriptionRepository.save(VendorSubscription.builder()
+                    .vendor(vendor1)
+                    .amount(new BigDecimal("500"))
+                    .planName("Professional")
+                    .billingCycle("monthly")
+                    .transactionRef("TXN-DEMO-V1")
+                    .paymentScreenshot("uploads/demo_receipt_v1.png")
+                    .status(SubscriptionStatus.ACTIVE)
+                    .validFrom(LocalDateTime.now().minusDays(59))
+                    .validUntil(LocalDateTime.now().plusDays(59))
+                    .build());
+            vendorSubscriptionRepository.save(VendorSubscription.builder()
+                    .vendor(vendor2)
+                    .amount(new BigDecimal("500"))
+                    .planName("Starter")
+                    .billingCycle("monthly")
+                    .transactionRef("TXN-DEMO-V2")
+                    .paymentScreenshot("uploads/demo_receipt_v2.png")
+                    .status(SubscriptionStatus.ACTIVE)
+                    .validFrom(LocalDateTime.now().minusDays(19))
+                    .validUntil(LocalDateTime.now().plusDays(19))
+                    .build());
+            vendorSubscriptionRepository.save(VendorSubscription.builder()
+                    .vendor(vendor3)
+                    .amount(new BigDecimal("500"))
+                    .planName("Enterprise")
+                    .billingCycle("monthly")
+                    .transactionRef("TXN-DEMO-V3")
+                    .paymentScreenshot("uploads/demo_receipt_v3.png")
+                    .status(SubscriptionStatus.ACTIVE)
+                    .validFrom(LocalDateTime.now().minusDays(299))
+                    .validUntil(LocalDateTime.now().plusDays(299))
+                    .build());
+            log.info("Demo VendorSubscription records created for all 3 vendors");
+        }
 
         // Seed demo requests matching exact mockup details
         seedDemoPickupRequests(user1, user2, user3, vendor1, vendor2, vendor3);

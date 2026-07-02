@@ -49,12 +49,13 @@
           <div class="filter-col">
             <select [(ngModel)]="status" (change)="applyFilters()" class="form-control">
               <option value="">All Statuses</option>
-              <option value="PENDING">Available for Bid</option>
-              <option value="QUOTE_PROVIDED">Bid Offered</option>
-              <option value="AWAITING_VERIFICATION">Awaiting Payment</option>
-              <option value="PICKUP_SCHEDULED">Collection Scheduled</option>
-              <option value="PICKUP_COMPLETED">Collection Completed</option>
-              <option value="PICKUP_SUCCESSFUL">Confirmed by Client</option>
+              <option value="SUBMITTED">Available for Bid</option>
+              <option value="VENDOR_REVIEW">Under Review</option>
+              <option value="AWAITING_USER_APPROVAL">Bid Offered</option>
+              <option value="AWAITING_PAYMENT">Awaiting Payment</option>
+              <option value="SCHEDULED">Collection Scheduled</option>
+              <option value="USER_CONFIRMATION_PENDING">Awaiting Confirmation</option>
+              <option value="CONFIRMED">Confirmed by Client</option>
               <option value="DISPOSED_OFF">Disposed & Certified</option>
               <option value="REJECTED">Rejected by You</option>
             </select>

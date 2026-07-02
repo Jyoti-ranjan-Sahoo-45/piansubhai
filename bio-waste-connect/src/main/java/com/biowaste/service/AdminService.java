@@ -183,27 +183,24 @@ public class AdminService {
     }
 
     public List<Map<String, Object>> getAllSubscriptions() {
-        return vendorRepository.findAll().stream()
-                .map(v -> {
+        return vendorSubscriptionRepository.findAll().stream()
+                .map(sub -> {
                     Map<String, Object> map = new HashMap<>();
-                    map.put("id", v.getId());
-                    map.put("vendorName", v.getName());
-                    
-                    // Map plan professionally based on vendor name or rating
-                    String plan = "Professional";
-                    if (v.getName().contains("GreenLoop")) {
-                        plan = "Starter";
-                    } else if (v.getName().contains("ZeroWaste")) {
-                        plan = "Enterprise";
-                    }
-                    map.put("plan", plan);
-                    map.put("expiry", v.getSubscriptionExpiry());
-                    map.put("status", v.getSubscriptionStatus() != null ? v.getSubscriptionStatus().name() : "—");
-                    
-                    // Expiry counter logic
+                    map.put("id", sub.getId());
+                    map.put("vendorName", sub.getVendor() != null ? sub.getVendor().getName() : "—");
+                    map.put("vendorEmail", sub.getVendor() != null ? sub.getVendor().getEmail() : "—");
+                    map.put("plan", sub.getPlanName() != null ? sub.getPlanName() : "—");
+                    map.put("billingCycle", sub.getBillingCycle());
+                    map.put("amount", sub.getAmount());
+                    map.put("transactionRef", sub.getTransactionRef());
+                    map.put("screenshot", sub.getPaymentScreenshot());
+                    map.put("status", sub.getStatus() != null ? sub.getStatus().name() : "—");
+                    map.put("expiry", sub.getValidUntil());
+                    map.put("createdAt", sub.getCreatedAt());
+
                     long daysLeft = 0;
-                    if (v.getSubscriptionExpiry() != null) {
-                        daysLeft = java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now(), v.getSubscriptionExpiry());
+                    if (sub.getValidUntil() != null) {
+                        daysLeft = java.time.temporal.ChronoUnit.DAYS.between(LocalDateTime.now(), sub.getValidUntil());
                     }
                     map.put("daysLeft", daysLeft);
                     return map;
