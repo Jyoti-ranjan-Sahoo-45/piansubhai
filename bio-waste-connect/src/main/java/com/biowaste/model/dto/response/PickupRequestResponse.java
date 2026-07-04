@@ -39,6 +39,8 @@ public class PickupRequestResponse {
     private String remarks;
     private List<String> wasteImages;
     private String disposalEvidencePath;
+    private String paymentScreenshotPath;
+    private String transactionRef;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

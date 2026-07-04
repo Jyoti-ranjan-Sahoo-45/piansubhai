@@ -41,6 +41,7 @@ public class RequestService {
     private final NotificationService notificationService;
     private final SubscriptionService subscriptionService;
     private final AuditLogRepository auditLogRepository;
+    private final PaymentRepository paymentRepository;
 
     @Transactional
     public PickupRequestResponse createRequest(String userEmail, CreatePickupRequest req) {
@@ -434,8 +435,8 @@ public class RequestService {
         Vendor vendor = vendorService.getVendorByEmail(vendorEmail);
         validateVendorSubscription(vendor);
 
-        if (request.getStatus() != RequestStatus.SCHEDULED && request.getStatus() != RequestStatus.PICKUP_IN_PROGRESS) {
-            throw new BadRequestException("Request must be in SCHEDULED or PICKUP_IN_PROGRESS status");
+        if (request.getStatus() != RequestStatus.SCHEDULED && request.getStatus() != RequestStatus.PICKUP_IN_PROGRESS && request.getStatus() != RequestStatus.PAID) {
+            throw new BadRequestException("Request must be in PAID, SCHEDULED or PICKUP_IN_PROGRESS status");
         }
 
         RequestStatus oldStatus = request.getStatus();
@@ -579,6 +580,8 @@ public class RequestService {
         List<String> wasteImages = requestImageRepository.findByPickupRequestIdAndType(request.getId(), ImageType.WASTE_IMAGE)
                 .stream().map(RequestImage::getImagePath).collect(Collectors.toList());
 
+        Payment payment = paymentRepository.findByPickupRequestId(request.getId()).orElse(null);
+
         return PickupRequestResponse.builder()
                 .id(request.getId())
                 .requestId(request.getRequestId())
@@ -610,6 +613,8 @@ public class RequestService {
                 .remarks(request.getRemarks())
                 .wasteImages(wasteImages)
                 .disposalEvidencePath(request.getDisposalEvidencePath())
+                .paymentScreenshotPath(payment != null ? payment.getScreenshotPath() : null)
+                .transactionRef(payment != null ? payment.getTransactionRef() : null)
                 .createdAt(request.getCreatedAt())
                 .updatedAt(request.getUpdatedAt())
                 .build();

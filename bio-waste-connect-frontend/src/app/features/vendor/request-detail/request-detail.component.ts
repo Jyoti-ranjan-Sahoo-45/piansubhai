@@ -165,41 +165,49 @@ export class VendorRequestDetailComponent implements OnInit {
 
   submitDisposalDetails(): void {
     const req = this.request();
-    if (!req || !this.disposalFacility || !this.disposalDate || !this.disposalEvidence) {
-      this.errorMessage.set('Please fill in disposal facility, date, and upload evidence photo.');
+    if (!req || !this.disposalFacility || !this.disposalDate) {
+      this.errorMessage.set('Please fill in disposal facility and date.');
       return;
     }
 
     this.isSubmitting.set(true);
-    this.isUploadingEvidence.set(true);
     this.errorMessage.set(null);
 
-    this.requestService.uploadDisposalEvidence(req.id, this.disposalEvidence).subscribe({
-      next: (res) => {
-        this.isUploadingEvidence.set(false);
-        this.requestService.disposeRequest(req.id, this.disposalFacility, this.disposalDate).subscribe({
-          next: (disposeRes) => {
-            this.isSubmitting.set(false);
-            if (disposeRes.success) {
-              this.toastService.success('Waste marked as Disposed Off. Certificate generated.');
-              this.successMessage.set('Waste marked as Disposed Off. Disposal certificate PDF generated.');
-              this.loadRequestDetail();
-            } else {
-              this.errorMessage.set(disposeRes.message);
-            }
-          },
-          error: (err) => {
-            this.isSubmitting.set(false);
-            this.errorMessage.set(err.error?.message || 'Disposal recording failed.');
+    const proceedToDispose = () => {
+      this.requestService.disposeRequest(req.id, this.disposalFacility, this.disposalDate).subscribe({
+        next: (disposeRes) => {
+          this.isSubmitting.set(false);
+          if (disposeRes.success) {
+            this.toastService.success('Waste marked as Disposed Off. Certificate generated.');
+            this.successMessage.set('Waste marked as Disposed Off. Disposal certificate PDF generated.');
+            this.loadRequestDetail();
+          } else {
+            this.errorMessage.set(disposeRes.message);
           }
-        });
-      },
-      error: (err) => {
-        this.isSubmitting.set(false);
-        this.isUploadingEvidence.set(false);
-        this.errorMessage.set(err.error?.message || 'Evidence file upload failed.');
-      }
-    });
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.errorMessage.set(err.error?.message || 'Disposal recording failed.');
+        }
+      });
+    };
+
+    if (this.disposalEvidence) {
+      this.isUploadingEvidence.set(true);
+      this.requestService.uploadDisposalEvidence(req.id, this.disposalEvidence).subscribe({
+        next: (res) => {
+          this.isUploadingEvidence.set(false);
+          proceedToDispose();
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.isUploadingEvidence.set(false);
+          this.errorMessage.set(err.error?.message || 'Evidence file upload failed.');
+        }
+      });
+    } else {
+      proceedToDispose();
+    }
   }
 
   downloadReport(): void {

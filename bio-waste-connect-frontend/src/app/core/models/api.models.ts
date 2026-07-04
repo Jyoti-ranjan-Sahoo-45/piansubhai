@@ -75,6 +75,8 @@ export interface PickupRequestResponse {
   remarks: string;
   wasteImages: string[];
   disposalEvidencePath?: string;
+  paymentScreenshotPath?: string;
+  transactionRef?: string;
   createdAt: string;
   updatedAt: string;
 }

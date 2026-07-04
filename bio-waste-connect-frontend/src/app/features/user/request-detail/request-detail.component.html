@@ -346,16 +346,42 @@
 
         <!-- Certificate Download -->
         @if (request()?.status === 'DISPOSED_OFF' || request()?.status === 'CLOSED') {
-          <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-3">
-            <div class="flex items-center justify-between">
+          <div class="rounded-xl border bg-card text-card-foreground shadow-sm p-6 lg:col-span-3 space-y-4">
+            <div class="flex items-center justify-between border-b pb-3">
               <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-muted-foreground">Disposal Report</h3>
                 <p class="mt-1 text-xs">Official disposal report and safety certificate has been generated.</p>
               </div>
-              <button (click)="handleDownloadReport()" class="inline-flex items-center justify-center rounded-lg border px-4 py-2 text-xs font-semibold hover:bg-accent transition-colors">
+              <button (click)="handleDownloadReport()" class="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4 mr-2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Download Certificate
               </button>
+            </div>
+            
+            <div class="grid gap-4 md:grid-cols-2 text-xs">
+              <div class="space-y-2">
+                <div class="flex justify-between border-b pb-1">
+                  <span class="text-muted-foreground">Disposal Method:</span>
+                  <span class="font-semibold">{{ request()?.disposalMethod }}</span>
+                </div>
+                <div class="flex justify-between border-b pb-1">
+                  <span class="text-muted-foreground">Disposal Facility:</span>
+                  <span class="font-semibold">{{ request()?.disposalFacility }}</span>
+                </div>
+                <div class="flex justify-between border-b pb-1">
+                  <span class="text-muted-foreground">Disposal Date:</span>
+                  <span class="font-semibold">{{ request()?.disposalDate }}</span>
+                </div>
+              </div>
+              
+              @if (request()?.disposalEvidencePath) {
+                <div class="flex flex-col gap-1.5 md:pl-4">
+                  <span class="text-muted-foreground font-semibold">Disposal Evidence:</span>
+                  <div class="border rounded-lg overflow-hidden max-w-[200px] aspect-video bg-muted flex items-center justify-center shadow-sm">
+                    <img [src]="request()!.disposalEvidencePath!.startsWith('http') ? request()!.disposalEvidencePath : '/api/files/' + request()!.disposalEvidencePath" alt="Disposal Evidence" class="max-w-full max-h-full object-contain" />
+                  </div>
+                </div>
+              }
             </div>
           </div>
         }

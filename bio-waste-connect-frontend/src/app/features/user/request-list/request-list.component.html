@@ -221,6 +221,16 @@
                       <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                       <span>View</span>
                     </a>
+                    @if (req.status === 'USER_CONFIRMATION_PENDING' || req.status === 'PICKUP_COMPLETED') {
+                      <button 
+                        (click)="confirmPickup(req.id)"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm"
+                        title="Confirm Pickup"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="h-3 w-3"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Confirm</span>
+                      </button>
+                    }
                     @if (req.status === 'DISPOSED_OFF' || req.status === 'CLOSED') {
                       <button 
                         (click)="downloadReport(req.id, req.requestId)"

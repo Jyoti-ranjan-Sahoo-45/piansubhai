@@ -245,6 +245,26 @@
                 {{ request()?.paymentStatus }}
               </span>
             </div>
+
+            @if (request()?.transactionRef || request()?.paymentScreenshotPath) {
+              <div class="border-t border-border pt-4 mt-4">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-3">Payment Details</h4>
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-muted-foreground">Transaction ID:</span>
+                    <span class="font-semibold">{{ request()?.transactionRef || 'N/A' }}</span>
+                  </div>
+                  @if (request()?.paymentScreenshotPath) {
+                    <div>
+                      <span class="text-muted-foreground block mb-1.5">Payment Proof:</span>
+                      <div class="border rounded-lg overflow-hidden max-w-[200px] aspect-video bg-muted flex items-center justify-center shadow-sm">
+                        <img [src]="request()!.paymentScreenshotPath!.startsWith('http') ? request()!.paymentScreenshotPath : '/api/files/' + request()!.paymentScreenshotPath" alt="Payment Proof" class="max-w-full max-h-full object-contain" />
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
           </div>
 
           <!-- Actions Panel -->
@@ -334,8 +354,8 @@
               </div>
             }
 
-            <!-- Pickup Scheduled - mark complete -->
-            @if (request()?.status === 'SCHEDULED') {
+            <!-- Pickup Scheduled / Paid - mark complete -->
+            @if (request()?.status === 'SCHEDULED' || request()?.status === 'PAID') {
               <div class="space-y-3 border-t pt-4">
                 <h4 class="text-xs font-bold uppercase tracking-wider text-primary">Execute Collection Pickup</h4>
                 <p class="text-xs text-muted-foreground leading-relaxed">Please transport collection vehicles to target location. Mark complete once waste is safely loaded.</p>
@@ -383,13 +403,12 @@
                 </div>
 
                 <div class="space-y-1">
-                  <label class="text-[10px] font-bold text-muted-foreground uppercase" for="evidence">Disposal Evidence Image *</label>
+                  <label class="text-[10px] font-bold text-muted-foreground uppercase" for="evidence">Disposal Evidence Image (Optional)</label>
                   <input 
                     type="file" 
                     id="evidence" 
                     (change)="onEvidenceSelected($event)" 
                     accept="image/*"
-                    required 
                     class="w-full text-xs"
                   />
                 </div>
@@ -402,7 +421,7 @@
 
                 <button 
                   (click)="submitDisposalDetails()" 
-                  [disabled]="isSubmitting() || !disposalFacility || !disposalDate || !disposalEvidence" 
+                  [disabled]="isSubmitting() || !disposalFacility || !disposalDate" 
                   class="w-full inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors disabled:opacity-50"
                 >
                   Submit Disposal Records
@@ -410,14 +429,22 @@
               </div>
             }
 
-            <!-- Disposed Off - download report -->
-            @if (request()?.status === 'DISPOSED_OFF') {
+            <!-- Disposed Off / Closed - download report -->
+            @if (request()?.status === 'DISPOSED_OFF' || request()?.status === 'CLOSED') {
               <div class="space-y-3 border-t pt-4">
                 <div class="p-3.5 bg-slate-50 dark:bg-slate-900 border rounded-lg space-y-2 text-xs">
                   <h4 class="font-bold text-foreground">Disposal Record File</h4>
                   <div class="flex justify-between"><span>Method:</span><strong class="font-semibold">{{ request()?.disposalMethod }}</strong></div>
                   <div class="flex justify-between"><span>Facility:</span><strong class="font-semibold text-right max-w-[150px] overflow-hidden text-ellipsis">{{ request()?.disposalFacility }}</strong></div>
                   <div class="flex justify-between"><span>Date:</span><strong class="font-semibold">{{ request()?.disposalDate }}</strong></div>
+                  @if (request()?.disposalEvidencePath) {
+                    <div class="mt-3 border-t border-border pt-3">
+                      <span class="text-muted-foreground block mb-1 text-[10px] font-bold uppercase">Disposal Evidence:</span>
+                      <div class="border rounded-lg overflow-hidden max-w-[200px] aspect-video bg-muted flex items-center justify-center shadow-sm">
+                        <img [src]="request()!.disposalEvidencePath!.startsWith('http') ? request()!.disposalEvidencePath : '/api/files/' + request()!.disposalEvidencePath" alt="Disposal Evidence" class="max-w-full max-h-full object-contain" />
+                      </div>
+                    </div>
+                  }
                 </div>
 
                 <button (click)="downloadReport()" class="w-full inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow hover:bg-primary/95 transition-colors">

@@ -148,4 +148,20 @@ export class RequestListComponent implements OnInit {
       }
     });
   }
+
+  confirmPickup(id: number): void {
+    this.requestService.confirmPickup(id).subscribe({
+      next: (res) => {
+        if (res.success) {
+          this.toastService.success('Pickup confirmed successfully!');
+          this.loadRequests();
+        } else {
+          this.toastService.error(res.message);
+        }
+      },
+      error: (err) => {
+        this.toastService.error(err.error?.message || 'Failed to confirm pickup.');
+      }
+    });
+  }
 }
